@@ -1,0 +1,27 @@
+# Dependencies & Build Artifacts
+node_modules/
+frontend/dist/
+frontend/.vite/
+*.tsbuildinfo
+backend/bin/
+backend/tmp/
+*.exe
+*.test
+*.out
+coverage.out
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+
+# Uploads & Local Data
+uploads/
+pgdata/
+*.log
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

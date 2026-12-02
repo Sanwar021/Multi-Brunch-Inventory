@@ -1,0 +1,268 @@
+openapi: 3.0.3
+info:
+  title: Atlas Multi-Branch Inventory & Procurement API
+  version: 1.0.0
+  description: |
+    Enterprise multi-branch inventory, warehouse, batch/expiry, immutable stock ledger,
+    and procurement REST API backed by PostgreSQL ACID transactions and branch-isolated RBAC.
+servers:
+  - url: /api/v1
+    description: API v1
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code: { type: string }
+            message: { type: string }
+            details:
+              type: object
+              additionalProperties: { type: string }
+security:
+  - bearerAuth: []
+paths:
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Authenticate user and issue JWT access + refresh tokens
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+      responses:
+        '200': { description: Authenticated session }
+        '401': { description: Invalid credentials }
+  /auth/refresh:
+    post:
+      tags: [Auth]
+      summary: Rotate refresh token and issue fresh access token
+      security: []
+      responses:
+        '200': { description: Refreshed tokens }
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Revoke refresh session
+      responses:
+        '200': { description: Logged out }
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: Current authenticated user, roles, permissions, and branch scope
+      responses:
+        '200': { description: User profile }
+  /auth/change-password:
+    post:
+      tags: [Auth]
+      summary: Change current user password
+      responses:
+        '200': { description: Password updated }
+  /users:
+    get: { tags: [Administration], summary: List users, responses: { '200': { description: Paged users } } }
+    post: { tags: [Administration], summary: Create user, responses: { '201': { description: User created } } }
+  /users/{id}:
+    get: { tags: [Administration], summary: Get user details, parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }], responses: { '200': { description: User } } }
+    put: { tags: [Administration], summary: Update user roles and branch access, parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }], responses: { '200': { description: Updated user } } }
+  /users/{id}/activate:
+    post: { tags: [Administration], summary: Activate user, parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }], responses: { '200': { description: Activated } } }
+  /users/{id}/deactivate:
+    post: { tags: [Administration], summary: Deactivate user & revoke sessions, parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }], responses: { '200': { description: Deactivated } } }
+  /roles:
+    get: { tags: [Administration], summary: List roles, responses: { '200': { description: Roles } } }
+    post: { tags: [Administration], summary: Create role, responses: { '201': { description: Created } } }
+  /roles/{id}:
+    put: { tags: [Administration], summary: Update role permissions, parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }], responses: { '200': { description: Updated } } }
+  /permissions:
+    get: { tags: [Administration], summary: List all system permissions, responses: { '200': { description: Permissions } } }
+  /organization:
+    get: { tags: [Organization], summary: Get organization profile & settings, responses: { '200': { description: Organization } } }
+    put: { tags: [Organization], summary: Update organization profile & settings, responses: { '200': { description: Updated } } }
+  /branches:
+    get: { tags: [Organization], summary: List authorized branches, responses: { '200': { description: Branches } } }
+    post: { tags: [Organization], summary: Create branch, responses: { '201': { description: Created } } }
+  /branches/{id}:
+    get: { tags: [Organization], summary: Get branch inventory & transfer overview, parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }], responses: { '200': { description: Branch overview } } }
+    put: { tags: [Organization], summary: Update branch, parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }], responses: { '200': { description: Updated } } }
+  /warehouses:
+    get: { tags: [Organization], summary: List warehouses, responses: { '200': { description: Warehouses } } }
+    post: { tags: [Organization], summary: Create warehouse, responses: { '201': { description: Created } } }
+  /warehouses/{id}:
+    put: { tags: [Organization], summary: Update warehouse, parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }], responses: { '200': { description: Updated } } }
+  /storage-locations:
+    get: { tags: [Organization], summary: List storage bins/locations, responses: { '200': { description: Locations } } }
+    post: { tags: [Organization], summary: Create storage location, responses: { '201': { description: Created } } }
+  /products:
+    get: { tags: [Catalog], summary: Search & filter products, responses: { '200': { description: Products } } }
+    post: { tags: [Catalog], summary: Create product, responses: { '201': { description: Created } } }
+  /products/{id}:
+    get: { tags: [Catalog], summary: Get product details, parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }], responses: { '200': { description: Product } } }
+    put: { tags: [Catalog], summary: Update product, parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }], responses: { '200': { description: Updated } } }
+  /products/{id}/archive:
+    post: { tags: [Catalog], summary: Archive or restore product, parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }], responses: { '200': { description: Updated } } }
+  /products/import:
+    post: { tags: [Catalog], summary: Bulk import products via CSV, responses: { '200': { description: Import summary } } }
+  /products/export:
+    get: { tags: [Catalog], summary: Export products CSV, responses: { '200': { description: CSV file } } }
+  /categories:
+    get: { tags: [Catalog], summary: List product categories, responses: { '200': { description: Categories } } }
+    post: { tags: [Catalog], summary: Create category, responses: { '201': { description: Created } } }
+  /units:
+    get: { tags: [Catalog], summary: List product units, responses: { '200': { description: Units } } }
+    post: { tags: [Catalog], summary: Create unit, responses: { '201': { description: Created } } }
+  /units/conversions:
+    get: { tags: [Catalog], summary: List unit conversions, responses: { '200': { description: Conversions } } }
+    post: { tags: [Catalog], summary: Create unit conversion, responses: { '201': { description: Created } } }
+  /suppliers:
+    get: { tags: [Suppliers], summary: List suppliers with procurement totals, responses: { '200': { description: Suppliers } } }
+    post: { tags: [Suppliers], summary: Create supplier, responses: { '201': { description: Created } } }
+  /suppliers/{id}:
+    get: { tags: [Suppliers], summary: Supplier details & purchase history, parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }], responses: { '200': { description: Details } } }
+    put: { tags: [Suppliers], summary: Update supplier, parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }], responses: { '200': { description: Updated } } }
+  /suppliers/{id}/products:
+    post: { tags: [Suppliers], summary: Link or update supplier product pricing, parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }], responses: { '200': { description: Linked } } }
+  /purchase-orders:
+    get: { tags: [Procurement], summary: List purchase orders, responses: { '200': { description: Purchase orders } } }
+    post: { tags: [Procurement], summary: Create draft purchase order, responses: { '201': { description: Created } } }
+  /purchase-orders/{id}:
+    get: { tags: [Procurement], summary: Get PO details, parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }], responses: { '200': { description: PO } } }
+    put: { tags: [Procurement], summary: Update draft PO, parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }], responses: { '200': { description: Updated } } }
+  /purchase-orders/{id}/submit:
+    post: { tags: [Procurement], summary: Submit PO for approval, parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }], responses: { '200': { description: Submitted } } }
+  /purchase-orders/{id}/approve:
+    post: { tags: [Procurement], summary: Approve PO & record incoming projection, parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }], responses: { '200': { description: Approved } } }
+  /purchase-orders/{id}/reject:
+    post: { tags: [Procurement], summary: Reject PO, parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }], responses: { '200': { description: Rejected } } }
+  /purchase-orders/{id}/cancel:
+    post: { tags: [Procurement], summary: Cancel PO, parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }], responses: { '200': { description: Cancelled } } }
+  /purchase-orders/{id}/close:
+    post: { tags: [Procurement], summary: Close or short-close PO, parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }], responses: { '200': { description: Closed } } }
+  /purchase-orders/{id}/pdf:
+    get: { tags: [Procurement], summary: Export PO as PDF, parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }], responses: { '200': { description: PDF binary } } }
+  /grns:
+    get: { tags: [GRN], summary: List Goods Received Notes, responses: { '200': { description: GRNs } } }
+    post: { tags: [GRN], summary: Create draft GRN from approved PO, responses: { '201': { description: Created } } }
+  /grns/{id}:
+    get: { tags: [GRN], summary: Get GRN details, parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }], responses: { '200': { description: GRN } } }
+  /grns/{id}/post:
+    post:
+      tags: [GRN]
+      summary: Post GRN atomically to stock ledger, batches, and PO
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: Idempotency-Key, in: header, required: false, schema: { type: string } }
+      responses:
+        '200': { description: Posted GRN }
+        '409': { description: Duplicate post or PO over-receipt conflict }
+  /grns/{id}/pdf:
+    get: { tags: [GRN], summary: Export GRN as PDF, parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }], responses: { '200': { description: PDF binary } } }
+  /inventory/balances:
+    get: { tags: [Inventory], summary: Query stock balances by branch/warehouse/product/batch, responses: { '200': { description: Balances } } }
+  /inventory/issue:
+    post: { tags: [Inventory], summary: Issue stock (FEFO or explicit batch), responses: { '200': { description: Issued ledger entries } } }
+  /inventory/reconciliation:
+    get: { tags: [Inventory], summary: Reconcile inventory balances against immutable stock ledger, responses: { '200': { description: Reconciliation report } } }
+  /stock-ledger:
+    get: { tags: [Inventory], summary: Query immutable stock ledger entries, responses: { '200': { description: Ledger entries } } }
+  /stock-ledger/{id}/reverse:
+    post: { tags: [Inventory], summary: Create reversing transaction for a posted ledger entry, parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }], responses: { '201': { description: Reversal entry } } }
+  /reservations:
+    get: { tags: [Inventory], summary: List stock reservations, responses: { '200': { description: Reservations } } }
+    post: { tags: [Inventory], summary: Create stock reservation, responses: { '201': { description: Reserved } } }
+  /reservations/{id}/release:
+    post: { tags: [Inventory], summary: Release stock reservation, parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }], responses: { '200': { description: Released } } }
+  /reservations/{id}/fulfill:
+    post: { tags: [Inventory], summary: Fulfill reservation & issue stock, parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }], responses: { '200': { description: Fulfilled } } }
+  /batches:
+    get: { tags: [Batches], summary: Search batches & expiry alerts, responses: { '200': { description: Batches } } }
+  /batches/expiry-overview:
+    get: { tags: [Batches], summary: Expiry dashboard summary by branch, responses: { '200': { description: Overview } } }
+  /batches/fefo-allocate:
+    get: { tags: [Batches], summary: Compute FEFO batch allocation suggestion, responses: { '200': { description: Allocation plan } } }
+  /batches/sweep-expired:
+    post: { tags: [Batches], summary: Mark past-expiry active batches as EXPIRED, responses: { '200': { description: Count marked expired } } }
+  /batches/{id}:
+    get: { tags: [Batches], summary: Get batch details, parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }], responses: { '200': { description: Batch } } }
+  /batches/{id}/quarantine:
+    post: { tags: [Batches], summary: Quarantine batch & move on-hand to quarantined bucket, parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }], responses: { '200': { description: Quarantined } } }
+  /batches/{id}/release:
+    post: { tags: [Batches], summary: Release quarantined non-expired batch, parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }], responses: { '200': { description: Released } } }
+  /batches/{id}/recall:
+    post: { tags: [Batches], summary: Recall batch & block from allocation, parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }], responses: { '200': { description: Recalled } } }
+  /stock-transfers:
+    get: { tags: [Transfers], summary: List stock transfers, responses: { '200': { description: Transfers } } }
+    post: { tags: [Transfers], summary: Create draft stock transfer, responses: { '201': { description: Created } } }
+  /stock-transfers/{id}:
+    get: { tags: [Transfers], summary: Get transfer details, parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }], responses: { '200': { description: Transfer } } }
+  /stock-transfers/{id}/submit:
+    post: { tags: [Transfers], summary: Submit transfer, parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }], responses: { '200': { description: Submitted } } }
+  /stock-transfers/{id}/approve:
+    post: { tags: [Transfers], summary: Approve transfer, parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }], responses: { '200': { description: Approved } } }
+  /stock-transfers/{id}/reject:
+    post: { tags: [Transfers], summary: Reject transfer, parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }], responses: { '200': { description: Rejected } } }
+  /stock-transfers/{id}/cancel:
+    post: { tags: [Transfers], summary: Cancel transfer, parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }], responses: { '200': { description: Cancelled } } }
+  /stock-transfers/{id}/dispatch:
+    post: { tags: [Transfers], summary: Dispatch transfer to in-transit, parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }], responses: { '200': { description: Dispatched } } }
+  /stock-transfers/{id}/receive:
+    post: { tags: [Transfers], summary: Receive transfer (partial/full with damage/shortage), parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }], responses: { '200': { description: Received } } }
+  /stock-transfers/{id}/close:
+    post: { tags: [Transfers], summary: Close transfer and resolve remaining discrepancies, parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }], responses: { '200': { description: Closed } } }
+  /stock-transfers/{id}/pdf:
+    get: { tags: [Transfers], summary: Export transfer document PDF, parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }], responses: { '200': { description: PDF binary } } }
+  /stock-adjustments:
+    get: { tags: [Adjustments & Counts], summary: List stock adjustments, responses: { '200': { description: Adjustments } } }
+    post: { tags: [Adjustments & Counts], summary: Create stock adjustment, responses: { '201': { description: Created } } }
+  /stock-adjustments/{id}/approve:
+    post: { tags: [Adjustments & Counts], summary: Approve adjustment, parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }], responses: { '200': { description: Approved } } }
+  /stock-adjustments/{id}/reject:
+    post: { tags: [Adjustments & Counts], summary: Reject adjustment, parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }], responses: { '200': { description: Rejected } } }
+  /stock-adjustments/{id}/post:
+    post: { tags: [Adjustments & Counts], summary: Post adjustment to stock ledger, parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }], responses: { '200': { description: Posted } } }
+  /inventory-counts:
+    get: { tags: [Adjustments & Counts], summary: List physical count sessions, responses: { '200': { description: Sessions } } }
+    post: { tags: [Adjustments & Counts], summary: Initiate stock count session, responses: { '201': { description: Created } } }
+  /inventory-counts/{id}:
+    get: { tags: [Adjustments & Counts], summary: Get count session & variance lines, parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }], responses: { '200': { description: Session } } }
+  /inventory-counts/{id}/record:
+    post: { tags: [Adjustments & Counts], summary: Record physical counted quantities, parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }], responses: { '200': { description: Recorded } } }
+  /inventory-counts/{id}/submit:
+    post: { tags: [Adjustments & Counts], summary: Submit count session for posting, parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }], responses: { '200': { description: Submitted } } }
+  /inventory-counts/{id}/post:
+    post: { tags: [Adjustments & Counts], summary: Post count variances to stock ledger, parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }], responses: { '200': { description: Posted } } }
+  /reorder-suggestions:
+    get: { tags: [Intelligence], summary: List reorder recommendations, responses: { '200': { description: Suggestions } } }
+  /reorder-suggestions/generate:
+    post: { tags: [Intelligence], summary: Run reorder recommendation engine, responses: { '200': { description: Generated suggestions } } }
+  /reorder-suggestions/convert-to-po:
+    post: { tags: [Intelligence], summary: Convert selected suggestions to draft Purchase Orders, responses: { '201': { description: Draft POs } } }
+  /reorder-suggestions/policies:
+    get: { tags: [Intelligence], summary: List reorder policies, responses: { '200': { description: Policies } } }
+    put: { tags: [Intelligence], summary: Upsert reorder policy, responses: { '200': { description: Saved policy } } }
+  /analytics/dashboard:
+    get: { tags: [Analytics & Reports], summary: Get dashboard KPIs and chart series, responses: { '200': { description: Dashboard metrics } } }
+  /reports:
+    get:
+      tags: [Analytics & Reports]
+      summary: Generate operational/valuation reports (JSON, CSV, PDF)
+      parameters:
+        - { name: type, in: query, schema: { type: string } }
+        - { name: format, in: query, schema: { type: string, enum: [json, csv, pdf] } }
+      responses:
+        '200': { description: Report output }
+  /audit-logs:
+    get: { tags: [Administration], summary: Query audit trail logs, responses: { '200': { description: Audit logs } } }

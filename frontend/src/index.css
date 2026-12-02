@@ -1,0 +1,125 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* APPROVED DAY MODE — UNCHANGED */
+    /* Warm Off-White Luxury Enterprise Surface */
+    --background: 45 25% 97%;
+    --foreground: 220 23% 10%;
+    --card: 0 0% 100%;
+    --card-foreground: 220 23% 10%;
+    --secondary: 40 16% 94%;
+    --secondary-foreground: 220 23% 14%;
+    --muted: 40 16% 93%;
+    --muted-foreground: 220 11% 42%;
+
+    /* Primary: Deep Navy / Royal Blue */
+    --primary: 219 56% 18%;
+    --primary-foreground: 45 25% 98%;
+
+    /* Restrained Champagne Gold Accent */
+    --gold: 42 44% 51%;
+    --gold-muted: 42 38% 92%;
+
+    --accent: 40 20% 93%;
+    --accent-foreground: 219 56% 18%;
+
+    --destructive: 0 68% 46%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 38 16% 88%;
+    --input: 38 16% 85%;
+    --ring: 219 56% 24%;
+    --radius: 0.5rem;
+  }
+
+  .dark {
+    /* MATTE BLACK × BURNT ORANGE × GRAPHITE — NIGHT MODE */
+    --background: 0 0% 6.3%;          /* #101010 Main background */
+    --foreground: 33 17.5% 87.6%;     /* #E5E0DA Primary body text */
+    --card: 0 0% 11.8%;               /* #1E1E1E Primary card background */
+    --card-foreground: 38 23.5% 92.9%;/* #F1EEE9 Primary heading */
+    --secondary: 30 5.1% 15.3%;       /* #292725 Elevated surface */
+    --secondary-foreground: 38 23.5% 92.9%; /* #F1EEE9 */
+    --muted: 30 3% 12.9%;             /* #222120 Secondary card background */
+    --muted-foreground: 32 8.7% 63.7%;/* #AAA39B Secondary text */
+
+    /* Signature Burnt Orange Primary Accent */
+    --primary: 22 62.4% 55.1%;        /* #D47A45 Primary burnt orange */
+    --primary-foreground: 20 15% 7.8%;/* #171311 High-contrast dark ink on orange */
+
+    /* Burnt Orange Accent Tokens */
+    --gold: 22 62.4% 55.1%;           /* #D47A45 */
+    --gold-muted: 19 26.8% 16.1%;     /* #34251E Muted orange bg */
+
+    --accent: 30 5.9% 13.3%;          /* #242220 Dropdown / hover surface */
+    --accent-foreground: 38 23.5% 92.9%; /* #F1EEE9 */
+
+    --destructive: 8 42% 61%;         /* #C77C70 Muted error terracotta */
+    --destructive-foreground: 0 0% 10%;
+
+    --border: 30 6.1% 19.2%;          /* #34312E Standard border */
+    --input: 0 0% 9.8%;               /* #191919 Input background */
+    --ring: 22 62.4% 55.1%;           /* #D47A45 Focus ring */
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans;
+  }
+}
+
+/* Global Dark Mode Surface & Table Refinements (Preserves Day Mode 100%) */
+.dark h1,
+.dark h2,
+.dark h3,
+.dark h4 {
+  color: #F1EEE9;
+}
+
+.dark select option {
+  background-color: #242220;
+  color: #E5E0DA;
+}
+
+.dark table {
+  background-color: #1E1E1E;
+  color: #E5E0DA;
+}
+
+.dark table thead tr {
+  background-color: #252321 !important;
+  color: #AAA39B !important;
+  border-color: #302D29 !important;
+}
+
+.dark table tbody {
+  --tw-divide-opacity: 1;
+}
+
+.dark table tbody > tr {
+  border-color: #302D29 !important;
+}
+
+.dark table tbody > tr:hover {
+  background-color: #29241F !important;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}
