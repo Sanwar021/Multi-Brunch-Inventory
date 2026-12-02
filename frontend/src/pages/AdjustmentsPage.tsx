@@ -113,8 +113,8 @@ export function AdjustmentsPage() {
         <div className="flex justify-end gap-1">
           {(r.status === 'DRAFT' || r.status === 'SUBMITTED') && (
             <PermissionGate permission="inventory:approve_adjustment">
-              <Button size="sm" variant="outline" onClick={() => approveMutation.mutate(r.id)} title="Approve"><Check className="h-3.5 w-3.5" /></Button>
-              <Button size="sm" variant="ghost" onClick={() => setRejectTarget(r)} title="Reject"><X className="h-3.5 w-3.5 text-destructive" /></Button>
+              <Button size="sm" variant="outline" className="min-w-[44px] sm:min-w-0" onClick={() => approveMutation.mutate(r.id)} title="Approve" aria-label="Approve adjustment"><Check className="h-3.5 w-3.5" /></Button>
+              <Button size="sm" variant="ghost" className="min-w-[44px] sm:min-w-0" onClick={() => setRejectTarget(r)} title="Reject" aria-label="Reject adjustment"><X className="h-3.5 w-3.5 text-destructive" /></Button>
             </PermissionGate>
           )}
           {(r.status === 'APPROVED' || (!r.requires_approval && (r.status === 'DRAFT' || r.status === 'SUBMITTED'))) && (
@@ -154,7 +154,7 @@ export function AdjustmentsPage() {
         total={data?.total}
         onPageChange={setPage}
         filters={
-          <SelectField value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} className="w-40">
+          <SelectField value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} className="w-full sm:w-40">
             <option value="">All Statuses</option>
             {['DRAFT', 'SUBMITTED', 'APPROVED', 'POSTED', 'REJECTED'].map((s) => <option key={s} value={s}>{s}</option>)}
           </SelectField>
@@ -165,7 +165,7 @@ export function AdjustmentsPage() {
         <DialogContent>
           <DialogHeader><DialogTitle>Create Stock Adjustment</DialogTitle></DialogHeader>
           <form onSubmit={(e) => { e.preventDefault(); createMutation.mutate(); }} className="space-y-3">
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1">
                 <Label>Branch *</Label>
                 <SelectField required value={form.branch_id} onChange={(e) => setForm({ ...form, branch_id: e.target.value, warehouse_id: '' })}>
@@ -197,7 +197,7 @@ export function AdjustmentsPage() {
                 </SelectField>
               </div>
             )}
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1">
                 <Label>Adjustment Type *</Label>
                 <SelectField value={form.adjustment_type} onChange={(e) => setForm({ ...form, adjustment_type: e.target.value })}>
@@ -211,7 +211,7 @@ export function AdjustmentsPage() {
               <div className="space-y-1"><Label>Quantity *</Label><Input type="number" step="0.01" min="0.01" required value={form.quantity} onChange={(e) => setForm({ ...form, quantity: e.target.value })} /></div>
             </div>
             <div className="space-y-1"><Label>Audit Reason *</Label><Textarea required value={form.reason} onChange={(e) => setForm({ ...form, reason: e.target.value })} /></div>
-            <div className="flex justify-end gap-2 pt-2">
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2">
               <Button type="button" variant="outline" onClick={() => setModalOpen(false)}>Cancel</Button>
               <Button type="submit" disabled={createMutation.isPending}>{createMutation.isPending ? 'Saving...' : 'Submit Adjustment'}</Button>
             </div>

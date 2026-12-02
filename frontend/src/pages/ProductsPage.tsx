@@ -277,13 +277,13 @@ export function ProductsPage() {
         onPageChange={setPage}
         filters={
           <>
-            <SelectField value={categoryId} onChange={(e) => { setCategoryId(e.target.value); setPage(1); }} className="w-44">
+            <SelectField value={categoryId} onChange={(e) => { setCategoryId(e.target.value); setPage(1); }} className="w-full sm:w-44">
               <option value="">All Categories</option>
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>{c.name}</option>
               ))}
             </SelectField>
-            <SelectField value={activeFilter} onChange={(e) => { setActiveFilter(e.target.value); setPage(1); }} className="w-32">
+            <SelectField value={activeFilter} onChange={(e) => { setActiveFilter(e.target.value); setPage(1); }} className="w-full sm:w-32">
               <option value="true">Active Only</option>
               <option value="false">Archived</option>
               <option value="">All Status</option>
@@ -329,15 +329,15 @@ export function ProductsPage() {
               <Label>Description</Label>
               <Textarea {...form.register('description')} />
             </div>
-            <div className="flex flex-wrap gap-6 pt-1">
-              <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" {...form.register('track_batch')} /> Track Batch / Lot Numbers
+            <div className="flex flex-wrap gap-4 sm:gap-6 pt-1">
+              <label className="flex items-center gap-2 text-sm min-h-[44px] sm:min-h-0 cursor-pointer">
+                <input type="checkbox" className="h-4 w-4 shrink-0" {...form.register('track_batch')} /> Track Batch / Lot Numbers
               </label>
-              <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" {...form.register('track_expiry')} /> Track Expiry Dates (FEFO)
+              <label className="flex items-center gap-2 text-sm min-h-[44px] sm:min-h-0 cursor-pointer">
+                <input type="checkbox" className="h-4 w-4 shrink-0" {...form.register('track_expiry')} /> Track Expiry Dates (FEFO)
               </label>
             </div>
-            <div className="flex justify-end gap-2 pt-2">
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2">
               <Button type="button" variant="outline" onClick={() => setModalOpen(false)}>Cancel</Button>
               <Button type="submit" disabled={saveMutation.isPending}>{saveMutation.isPending ? 'Saving...' : 'Save Product'}</Button>
             </div>
@@ -364,7 +364,7 @@ export function ProductsPage() {
                 ))}
               </div>
             )}
-            <div className="flex justify-end gap-2">
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
               <Button type="button" variant="outline" onClick={() => setImportOpen(false)}>Close</Button>
               <Button type="submit" disabled={!csvFile}>Upload &amp; Import</Button>
             </div>

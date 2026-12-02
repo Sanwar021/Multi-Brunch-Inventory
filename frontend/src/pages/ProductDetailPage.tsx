@@ -76,7 +76,7 @@ export function ProductDetailPage() {
         }
       />
 
-      <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard title="Total Valuation" value={formatCurrency(product.stock_value)} highlight />
         <KpiCard title="Available Sellable" value={`${formatNumber(product.total_available, 0)} ${product.base_unit_code}`} />
         <KpiCard title="On-Hand Physical" value={`${formatNumber(product.total_on_hand, 0)} ${product.base_unit_code}`} />
@@ -85,9 +85,9 @@ export function ProductDetailPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center justify-between">
+          <CardTitle className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <span>Stock Distribution by Branch &amp; Warehouse</span>
-            <div className="flex gap-1.5">
+            <div className="flex flex-wrap gap-1.5">
               <StatusBadge status={product.is_active ? 'ACTIVE' : 'INACTIVE'} />
               {product.track_batch && <Badge variant="secondary">Batch Tracked</Badge>}
               {product.track_expiry && <Badge variant="gold">Expiry Tracked</Badge>}

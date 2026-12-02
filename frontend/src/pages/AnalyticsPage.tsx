@@ -11,12 +11,15 @@ import {
 import { apiRequest } from '@/lib/api';
 import { useApp } from '@/contexts/AppContext';
 import type { DashboardMetrics } from '@/types/api';
+import { useIsMobile, usePrefersReducedMotion } from '@/lib/responsive';
 import { formatCurrency, formatNumber, getCurrencySymbol } from '@/lib/utils';
 import { PageHeader } from '@/components/common/CommonComponents';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
 export function AnalyticsPage() {
   const { selectedBranchId, darkMode, currency } = useApp();
+  const isMobile = useIsMobile();
+  const reducedMotion = usePrefersReducedMotion();
   const currSym = getCurrencySymbol(currency);
   const primaryBar = darkMode ? '#D47A45' : '#142648';
   const secondaryBar = darkMode ? '#E39160' : '#B8974A';
@@ -70,14 +73,20 @@ export function AnalyticsPage() {
                 <CardTitle>Supplier Procurement Comparison</CardTitle>
                 <CardDescription>Total order value across active vendors</CardDescription>
               </CardHeader>
-              <CardContent className="h-80">
+              <CardContent className="h-72 sm:h-80">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={supplierData} layout="vertical" margin={{ top: 4, right: 20, left: 20, bottom: 4 }}>
+                  <BarChart data={supplierData} layout="vertical" margin={isMobile ? { top: 4, right: 10, left: 4, bottom: 4 } : { top: 4, right: 20, left: 20, bottom: 4 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke={gridColor} horizontal={false} />
-                    <XAxis type="number" tick={{ fontSize: 11, fill: tickColor }} tickFormatter={(v) => `${currSym}${Math.round(v / 1000)}k`} />
-                    <YAxis type="category" dataKey="name" width={145} tick={{ fontSize: 11, fill: tickColor }} />
+                    <XAxis type="number" tick={{ fontSize: isMobile ? 10 : 11, fill: tickColor }} tickFormatter={(v) => `${currSym}${Math.round(v / 1000)}k`} />
+                    <YAxis
+                      type="category"
+                      dataKey="name"
+                      width={isMobile ? 92 : 145}
+                      tick={{ fontSize: isMobile ? 10 : 11, fill: tickColor }}
+                      tickFormatter={(v: string) => (isMobile && v.length > 13 ? `${v.slice(0, 12)}…` : v)}
+                    />
                     <Tooltip contentStyle={tooltipStyle} formatter={(val: number) => formatCurrency(val)} />
-                    <Bar dataKey="Value" fill={primaryBar} radius={[0, 4, 4, 0]} />
+                    <Bar dataKey="Value" fill={primaryBar} radius={[0, 4, 4, 0]} isAnimationActive={!reducedMotion} />
                   </BarChart>
                 </ResponsiveContainer>
               </CardContent>
@@ -88,14 +97,21 @@ export function AnalyticsPage() {
                 <CardTitle>Expiry Horizon Valuation</CardTitle>
                 <CardDescription>Stock value exposed across expiration windows</CardDescription>
               </CardHeader>
-              <CardContent className="h-80">
+              <CardContent className="h-72 sm:h-80">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={expiryData}>
+                  <BarChart data={expiryData} margin={isMobile ? { top: 8, right: 8, left: -4, bottom: 14 } : { top: 8, right: 12, left: 0, bottom: 8 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
-                    <XAxis dataKey="bucket" tick={{ fontSize: 11, fill: tickColor }} />
-                    <YAxis tick={{ fontSize: 11, fill: tickColor }} tickFormatter={(v) => `${currSym}${v}`} />
+                    <XAxis
+                      dataKey="bucket"
+                      interval={0}
+                      angle={isMobile ? -18 : 0}
+                      textAnchor={isMobile ? 'end' : 'middle'}
+                      height={isMobile ? 42 : 30}
+                      tick={{ fontSize: isMobile ? 10 : 11, fill: tickColor }}
+                    />
+                    <YAxis width={isMobile ? 48 : 60} tick={{ fontSize: isMobile ? 10 : 11, fill: tickColor }} tickFormatter={(v) => `${currSym}${v}`} />
                     <Tooltip contentStyle={tooltipStyle} formatter={(val: number) => formatCurrency(val)} />
-                    <Bar dataKey="Value" fill={secondaryBar} radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="Value" fill={secondaryBar} radius={[4, 4, 0, 0]} isAnimationActive={!reducedMotion} />
                   </BarChart>
                 </ResponsiveContainer>
               </CardContent>

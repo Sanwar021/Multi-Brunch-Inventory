@@ -101,7 +101,7 @@ export function StockCountsPage() {
                 {warehouses.filter((w) => w.branch_id === form.branch_id).map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
               </SelectField>
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1">
                 <Label>Count Type *</Label>
                 <SelectField value={form.count_type} onChange={(e) => setForm({ ...form, count_type: e.target.value })}>
@@ -119,7 +119,7 @@ export function StockCountsPage() {
               </div>
             </div>
             <div className="space-y-1"><Label>Notes</Label><Textarea value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
-            <div className="flex justify-end gap-2 pt-2">
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2">
               <Button type="button" variant="outline" onClick={() => setModalOpen(false)}>Cancel</Button>
               <Button type="submit" disabled={createMutation.isPending}>{createMutation.isPending ? 'Creating...' : 'Create Session'}</Button>
             </div>
@@ -249,13 +249,13 @@ export function StockCountDetailPage() {
                     <td className="px-4 py-2.5 font-mono text-xs">{it.batch_number || '—'}</td>
                     <td className="px-4 py-2.5 text-right tabular-nums">{formatNumber(it.system_qty_at_start, 0)}</td>
                     <td className="px-4 py-2.5 text-right tabular-nums">{formatNumber(live, 0)}</td>
-                    <td className="px-4 py-2.5 text-right w-36">
+                    <td className="px-4 py-2.5 text-right min-w-[110px] sm:w-36">
                       {editable ? (
                         <Input
                           type="number"
                           step="0.01"
                           min="0"
-                          className="h-8 text-right font-mono"
+                          className="h-10 sm:h-8 min-w-[96px] text-right font-mono"
                           value={val}
                           placeholder={formatNumber(live, 0)}
                           onChange={(e) => setCounts((prev) => ({ ...prev, [it.id]: e.target.value }))}

@@ -74,6 +74,8 @@ export function ReordersPage() {
         Number(r.suggested_qty) > 0 && (
           <input
             type="checkbox"
+            className="h-4 w-4 cursor-pointer"
+            aria-label={`Select ${r.product_sku}`}
             checked={selectedIds.includes(r.id)}
             onChange={() => toggleSelect(r.id)}
             onClick={(e) => e.stopPropagation()}
@@ -152,7 +154,7 @@ export function ReordersPage() {
         onSearchChange={setSearch}
         searchPlaceholder="Search SKU, product, branch..."
         filters={
-          <SelectField value={urgency} onChange={(e) => setUrgency(e.target.value)} className="w-40">
+          <SelectField value={urgency} onChange={(e) => setUrgency(e.target.value)} className="w-full sm:w-40">
             <option value="">All Signals</option>
             <option value="URGENT">Urgent Replenishment</option>
             <option value="REORDER">Below Reorder Point</option>
@@ -165,13 +167,13 @@ export function ReordersPage() {
         <DialogContent className="max-w-lg">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-gold" /> Replenishment Calculation — {explainItem?.product_sku}
+              <Sparkles className="h-4 w-4 text-gold shrink-0" /> Replenishment Calculation — {explainItem?.product_sku}
             </DialogTitle>
           </DialogHeader>
           {explainItem && (
-            <div className="space-y-4 text-sm">
+            <div className="space-y-4 text-sm min-w-0">
               <p className="rounded-md border bg-secondary/40 p-3 leading-relaxed">{explainItem.explanation}</p>
-              <div className="grid grid-cols-2 gap-2 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                 <div className="p-2 border rounded">Available Sellable: <strong>{formatNumber(explainItem.available_qty, 0)}</strong></div>
                 <div className="p-2 border rounded">Incoming + In-Transit: <strong>{formatNumber(Number(explainItem.incoming_qty) + Number(explainItem.in_transit_qty), 0)}</strong></div>
                 <div className="p-2 border rounded">Avg Daily Demand: <strong>{formatNumber(explainItem.avg_daily_demand, 2)}/day</strong></div>

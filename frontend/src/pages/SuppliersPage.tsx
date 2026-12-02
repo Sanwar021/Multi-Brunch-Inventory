@@ -93,7 +93,7 @@ export function SuppliersPage() {
         total={data?.total}
         onPageChange={setPage}
         filters={
-          <SelectField value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} className="w-36">
+          <SelectField value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} className="w-full sm:w-36">
             <option value="">All Statuses</option>
             <option value="ACTIVE">Active</option>
             <option value="INACTIVE">Inactive</option>
@@ -106,10 +106,10 @@ export function SuppliersPage() {
         <DialogContent className="max-w-xl">
           <DialogHeader><DialogTitle>Register New Supplier</DialogTitle></DialogHeader>
           <form onSubmit={(e) => { e.preventDefault(); createMutation.mutate(); }} className="space-y-3">
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1"><Label>Supplier Code *</Label><Input required value={form.supplier_code} onChange={(e) => setForm({ ...form, supplier_code: e.target.value })} placeholder="SUP-ACME" /></div>
               <div className="space-y-1"><Label>Payment Terms</Label><Input value={form.payment_terms} onChange={(e) => setForm({ ...form, payment_terms: e.target.value })} /></div>
-              <div className="space-y-1 col-span-2"><Label>Business Name *</Label><Input required value={form.business_name} onChange={(e) => setForm({ ...form, business_name: e.target.value })} /></div>
+              <div className="space-y-1 sm:col-span-2"><Label>Business Name *</Label><Input required value={form.business_name} onChange={(e) => setForm({ ...form, business_name: e.target.value })} /></div>
               <div className="space-y-1"><Label>Contact Person</Label><Input value={form.contact_person} onChange={(e) => setForm({ ...form, contact_person: e.target.value })} /></div>
               <div className="space-y-1"><Label>Email</Label><Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
               <div className="space-y-1"><Label>Phone</Label><Input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></div>
@@ -118,7 +118,7 @@ export function SuppliersPage() {
               <div className="space-y-1"><Label>Tax ID</Label><Input value={form.tax_id} onChange={(e) => setForm({ ...form, tax_id: e.target.value })} /></div>
             </div>
             <div className="space-y-1"><Label>Notes</Label><Textarea value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
-            <div className="flex justify-end gap-2 pt-2">
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2">
               <Button type="button" variant="outline" onClick={() => setModalOpen(false)}>Cancel</Button>
               <Button type="submit" disabled={createMutation.isPending}>{createMutation.isPending ? 'Saving...' : 'Create Supplier'}</Button>
             </div>
@@ -180,7 +180,7 @@ export function SupplierDetailPage() {
         }
       />
 
-      <div className="grid gap-4 grid-cols-1 sm:grid-cols-4">
+      <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard title="Total Procurement Value" value={formatCurrency(s.total_procurement_value)} highlight />
         <KpiCard title="Outstanding POs" value={`${s.outstanding_po_count ?? 0}`} subtitle={formatCurrency(s.outstanding_po_value)} />
         <KpiCard title="Payment Terms" value={s.payment_terms} />
@@ -256,17 +256,17 @@ export function SupplierDetailPage() {
                 {(productsPage?.items || []).map((p) => <option key={p.id} value={p.id}>{p.sku} — {p.name}</option>)}
               </SelectField>
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1"><Label>Supplier SKU</Label><Input value={linkForm.supplier_sku} onChange={(e) => setLinkForm({ ...linkForm, supplier_sku: e.target.value })} /></div>
               <div className="space-y-1"><Label>Agreed Unit Cost *</Label><Input type="number" step="0.01" required value={linkForm.unit_cost} onChange={(e) => setLinkForm({ ...linkForm, unit_cost: e.target.value })} /></div>
               <div className="space-y-1"><Label>Min Order Qty</Label><Input type="number" step="1" value={linkForm.min_order_qty} onChange={(e) => setLinkForm({ ...linkForm, min_order_qty: e.target.value })} /></div>
               <div className="space-y-1"><Label>Lead Time (days)</Label><Input type="number" min="0" value={linkForm.lead_time_days} onChange={(e) => setLinkForm({ ...linkForm, lead_time_days: Number(e.target.value) })} /></div>
             </div>
-            <label className="flex items-center gap-2 text-xs">
-              <input type="checkbox" checked={linkForm.is_preferred} onChange={(e) => setLinkForm({ ...linkForm, is_preferred: e.target.checked })} />
+            <label className="flex items-center gap-2 text-xs min-h-[44px] sm:min-h-0 cursor-pointer">
+              <input type="checkbox" className="h-4 w-4 shrink-0" checked={linkForm.is_preferred} onChange={(e) => setLinkForm({ ...linkForm, is_preferred: e.target.checked })} />
               Preferred supplier for reorder automation
             </label>
-            <div className="flex justify-end gap-2 pt-2">
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2">
               <Button type="button" variant="outline" onClick={() => setLinkOpen(false)}>Cancel</Button>
               <Button type="submit" disabled={linkMutation.isPending}>Save Link</Button>
             </div>

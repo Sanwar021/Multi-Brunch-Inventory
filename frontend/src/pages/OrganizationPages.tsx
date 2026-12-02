@@ -75,16 +75,16 @@ export function BranchesPage() {
         <DialogContent>
           <DialogHeader><DialogTitle>Create Branch</DialogTitle></DialogHeader>
           <form onSubmit={(e) => { e.preventDefault(); createMutation.mutate(); }} className="space-y-3">
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1"><Label>Code *</Label><Input required value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} placeholder="BR-MIA" /></div>
               <div className="space-y-1"><Label>Manager Name</Label><Input value={form.manager_name} onChange={(e) => setForm({ ...form, manager_name: e.target.value })} /></div>
-              <div className="space-y-1 col-span-2"><Label>Branch Name *</Label><Input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
+              <div className="space-y-1 sm:col-span-2"><Label>Branch Name *</Label><Input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
               <div className="space-y-1"><Label>City</Label><Input value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} /></div>
               <div className="space-y-1"><Label>State</Label><Input value={form.state} onChange={(e) => setForm({ ...form, state: e.target.value })} /></div>
               <div className="space-y-1"><Label>Email</Label><Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
               <div className="space-y-1"><Label>Phone</Label><Input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></div>
             </div>
-            <div className="flex justify-end gap-2 pt-2">
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2">
               <Button type="button" variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
               <Button type="submit" disabled={createMutation.isPending}>Create Branch</Button>
             </div>
@@ -152,7 +152,7 @@ export function BranchDetailPage() {
         }
       />
 
-      <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard title="Stock Valuation" value={formatCurrency(ov.stock_value)} subtitle={`${ov.sku_count} active SKUs`} highlight />
         <KpiCard title="On-Hand / Available" value={`${formatNumber(ov.total_on_hand_units, 0)} / ${formatNumber(ov.total_available_units, 0)}`} />
         <KpiCard title="Incoming / In-Transit" value={`${formatNumber(ov.incoming_units, 0)} / ${formatNumber(ov.in_transit_in_units, 0)}`} subtitle={`${ov.outgoing_transfers} outgoing transfers`} />
@@ -244,7 +244,9 @@ export function WarehousesPage() {
                 {warehouses.map((w) => (
                   <tr key={w.id}>
                     <td className="px-4 py-3"><CopyableCode value={w.code} /></td>
-                    <td className="px-4 py-3 font-medium flex items-center gap-2"><WarehouseIcon className="h-4 w-4 text-gold" /> {w.name}</td>
+                    <td className="px-4 py-3 font-medium">
+                      <div className="flex items-center gap-2 whitespace-nowrap"><WarehouseIcon className="h-4 w-4 text-gold shrink-0" /> {w.name}</div>
+                    </td>
                     <td className="px-4 py-3 text-xs">{w.branch_name}</td>
                     <td className="px-4 py-3 text-xs">{w.warehouse_type}</td>
                     <td className="px-4 py-3 text-xs">{w.is_default ? '★ Default' : '—'}</td>
@@ -268,7 +270,7 @@ export function WarehousesPage() {
                 {branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
               </SelectField>
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1"><Label>Code *</Label><Input required value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} placeholder="WH-02" /></div>
               <div className="space-y-1">
                 <Label>Type *</Label>
@@ -282,11 +284,11 @@ export function WarehousesPage() {
               </div>
             </div>
             <div className="space-y-1"><Label>Name *</Label><Input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
-            <label className="flex items-center gap-2 text-xs">
-              <input type="checkbox" checked={form.is_default} onChange={(e) => setForm({ ...form, is_default: e.target.checked })} />
+            <label className="flex items-center gap-2 text-xs min-h-[44px] sm:min-h-0 cursor-pointer">
+              <input type="checkbox" className="h-4 w-4 shrink-0" checked={form.is_default} onChange={(e) => setForm({ ...form, is_default: e.target.checked })} />
               Set as default receiving warehouse for branch
             </label>
-            <div className="flex justify-end gap-2 pt-2">
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2">
               <Button type="button" variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
               <Button type="submit" disabled={createMutation.isPending}>Create Warehouse</Button>
             </div>
@@ -370,7 +372,7 @@ export function StorageLocationsPage() {
                 {warehouses.map((w) => <option key={w.id} value={w.id}>{w.branch_name} — {w.name}</option>)}
               </SelectField>
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1"><Label>Code *</Label><Input required value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} placeholder="A2-R1-B3" /></div>
               <div className="space-y-1">
                 <Label>Type *</Label>
@@ -382,11 +384,11 @@ export function StorageLocationsPage() {
                   <option value="DAMAGED">DAMAGED</option>
                 </SelectField>
               </div>
-              <div className="space-y-1 col-span-2"><Label>Name *</Label><Input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
+              <div className="space-y-1 sm:col-span-2"><Label>Name *</Label><Input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
               <div className="space-y-1"><Label>Aisle</Label><Input value={form.aisle} onChange={(e) => setForm({ ...form, aisle: e.target.value })} /></div>
               <div className="space-y-1"><Label>Rack / Bin</Label><Input value={form.rack} onChange={(e) => setForm({ ...form, rack: e.target.value })} /></div>
             </div>
-            <div className="flex justify-end gap-2 pt-2">
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2">
               <Button type="button" variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
               <Button type="submit" disabled={createMutation.isPending}>Save Location</Button>
             </div>

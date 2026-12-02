@@ -88,22 +88,22 @@ export function ReportsPage({ section }: { section: keyof typeof REPORT_OPTIONS 
         }
       />
 
-      <Card className="p-4 flex flex-wrap items-end gap-3">
-        <div className="space-y-1 w-64">
+      <Card className="p-4 flex flex-col sm:flex-row sm:flex-wrap sm:items-end gap-3">
+        <div className="space-y-1 w-full sm:w-64">
           <Label>Report View</Label>
           <SelectField value={effectiveType} onChange={(e) => setReportType(e.target.value)}>
             {group.types.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
           </SelectField>
         </div>
-        <div className="space-y-1">
+        <div className="space-y-1 w-full sm:w-40">
           <Label>From Date</Label>
-          <Input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="w-40" />
+          <Input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} />
         </div>
-        <div className="space-y-1">
+        <div className="space-y-1 w-full sm:w-40">
           <Label>To Date</Label>
-          <Input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="w-40" />
+          <Input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} />
         </div>
-        <Button variant="outline" onClick={() => void refetch()}>
+        <Button variant="outline" onClick={() => void refetch()} className="w-full sm:w-auto">
           <RefreshCw className="h-4 w-4" /> Refresh
         </Button>
       </Card>
@@ -180,7 +180,7 @@ export function ReconciliationPage() {
         <div className="h-36 rounded-lg border bg-card animate-pulse" />
       ) : (
         <>
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid gap-4 grid-cols-1 md:grid-cols-3">
             <KpiCard
               title="Integrity Status"
               value={data.consistent ? '100% CONSISTENT' : 'DISCREPANCY DETECTED'}

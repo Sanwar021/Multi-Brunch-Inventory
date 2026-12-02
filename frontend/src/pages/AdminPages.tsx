@@ -131,7 +131,7 @@ export function UsersPage() {
       render: (r) => (
         <div className="flex justify-end gap-1">
           <Button size="sm" variant="ghost" onClick={() => openEdit(r)}>Edit</Button>
-          <Button size="sm" variant="outline" onClick={() => toggleActiveMutation.mutate(r)} title={r.is_active ? 'Deactivate' : 'Activate'}>
+          <Button size="sm" variant="outline" className="min-w-[44px] sm:min-w-0" onClick={() => toggleActiveMutation.mutate(r)} title={r.is_active ? 'Deactivate' : 'Activate'} aria-label={r.is_active ? 'Deactivate user' : 'Activate user'}>
             {r.is_active ? <UserX className="h-3.5 w-3.5 text-destructive" /> : <UserCheck className="h-3.5 w-3.5 text-emerald-600" />}
           </Button>
         </div>
@@ -167,13 +167,13 @@ export function UsersPage() {
         <DialogContent className="max-w-xl">
           <DialogHeader><DialogTitle>{editing ? `Edit User — ${editing.email}` : 'Create User'}</DialogTitle></DialogHeader>
           <form onSubmit={(e) => { e.preventDefault(); saveMutation.mutate(); }} className="space-y-4">
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {!editing && (
-                <div className="space-y-1 col-span-2"><Label>Email *</Label><Input type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
+                <div className="space-y-1 sm:col-span-2"><Label>Email *</Label><Input type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
               )}
               <div className="space-y-1"><Label>Full Name *</Label><Input required value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} /></div>
               <div className="space-y-1"><Label>Job Title</Label><Input value={form.job_title} onChange={(e) => setForm({ ...form, job_title: e.target.value })} /></div>
-              <div className="space-y-1 col-span-2">
+              <div className="space-y-1 sm:col-span-2">
                 <Label>{editing ? 'Reset Password (optional, min 8 chars)' : 'Initial Password * (min 8 chars)'}</Label>
                 <Input type="password" required={!editing} minLength={8} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
               </div>
@@ -181,11 +181,12 @@ export function UsersPage() {
 
             <div className="space-y-1.5">
               <Label>Assigned Roles *</Label>
-              <div className="grid grid-cols-2 gap-1.5 max-h-36 overflow-y-auto border rounded-md p-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-40 overflow-y-auto border rounded-md p-2.5">
                 {roles.map((r) => (
-                  <label key={r.id} className="flex items-center gap-2 text-xs">
+                  <label key={r.id} className="flex items-center gap-2 text-xs min-h-[36px] sm:min-h-0 cursor-pointer">
                     <input
                       type="checkbox"
+                      className="h-4 w-4 shrink-0"
                       checked={form.role_ids.includes(r.id)}
                       onChange={() => setForm((f) => ({ ...f, role_ids: toggleId(f.role_ids, r.id) }))}
                     />
@@ -196,20 +197,22 @@ export function UsersPage() {
             </div>
 
             <div className="space-y-2">
-              <label className="flex items-center gap-2 text-xs font-medium">
+              <label className="flex items-center gap-2 text-xs font-medium min-h-[44px] sm:min-h-0 cursor-pointer">
                 <input
                   type="checkbox"
+                  className="h-4 w-4 shrink-0"
                   checked={form.all_branches_access}
                   onChange={(e) => setForm({ ...form, all_branches_access: e.target.checked })}
                 />
                 Grant Organization-Wide Access (All Branches)
               </label>
               {!form.all_branches_access && (
-                <div className="grid grid-cols-2 gap-1.5 border rounded-md p-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 border rounded-md p-2.5">
                   {branches.map((b) => (
-                    <label key={b.id} className="flex items-center gap-2 text-xs">
+                    <label key={b.id} className="flex items-center gap-2 text-xs min-h-[36px] sm:min-h-0 cursor-pointer">
                       <input
                         type="checkbox"
+                        className="h-4 w-4 shrink-0"
                         checked={form.branch_ids.includes(b.id)}
                         onChange={() => setForm((f) => ({ ...f, branch_ids: toggleId(f.branch_ids, b.id) }))}
                       />
@@ -220,7 +223,7 @@ export function UsersPage() {
               )}
             </div>
 
-            <div className="flex justify-end gap-2">
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
               <Button type="button" variant="outline" onClick={() => setModalOpen(false)}>Cancel</Button>
               <Button type="submit" disabled={saveMutation.isPending}>Save User</Button>
             </div>
@@ -276,13 +279,13 @@ export function RolesPage() {
         {roles.map((r) => (
           <Card key={r.id} className="flex flex-col justify-between">
             <CardHeader>
-              <div className="flex items-center justify-between">
-                <CardTitle className="text-base flex items-center gap-2"><Shield className="h-4 w-4 text-gold" /> {r.name}</CardTitle>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <CardTitle className="text-base flex items-center gap-2"><Shield className="h-4 w-4 text-gold shrink-0" /> {r.name}</CardTitle>
                 {r.is_system && <Badge variant="outline">System</Badge>}
               </div>
               <CardDescription>{r.description}</CardDescription>
             </CardHeader>
-            <CardContent className="flex items-center justify-between pt-2 border-t text-xs">
+            <CardContent className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t text-xs">
               <span className="text-muted-foreground">{r.permissions.length} permissions enabled</span>
               <Button size="sm" variant="outline" onClick={() => openRole(r)}>Configure</Button>
             </CardContent>
@@ -294,26 +297,27 @@ export function RolesPage() {
         <DialogContent className="max-w-3xl">
           <DialogHeader><DialogTitle>Configure Permissions — {selectedRole?.name}</DialogTitle></DialogHeader>
           <div className="space-y-3">
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1"><Label>Role Name</Label><Input value={name} onChange={(e) => setName(e.target.value)} /></div>
               <div className="space-y-1"><Label>Description</Label><Input value={desc} onChange={(e) => setDesc(e.target.value)} /></div>
             </div>
             <div className="max-h-80 overflow-y-auto border rounded-md p-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
               {allPerms.map((p) => (
-                <label key={p.id} className="flex items-start gap-2 text-xs">
+                <label key={p.id} className="flex items-start gap-2 text-xs min-h-[36px] sm:min-h-0 cursor-pointer">
                   <input
                     type="checkbox"
+                    className="h-4 w-4 shrink-0 mt-0.5"
                     checked={perms.includes(p.code)}
                     onChange={() => setPerms((prev) => (prev.includes(p.code) ? prev.filter((x) => x !== p.code) : [...prev, p.code]))}
                   />
-                  <div>
-                    <span className="font-mono font-medium">{p.code}</span>
+                  <div className="min-w-0">
+                    <span className="font-mono font-medium break-all">{p.code}</span>
                     <p className="text-muted-foreground">{p.description}</p>
                   </div>
                 </label>
               ))}
             </div>
-            <div className="flex justify-end gap-2">
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
               <Button variant="outline" onClick={() => setSelectedRole(null)}>Cancel</Button>
               <Button onClick={() => saveMutation.mutate()} disabled={saveMutation.isPending}>Save Permissions</Button>
             </div>
@@ -368,7 +372,7 @@ export function AuditLogsPage() {
         total={data?.total}
         onPageChange={setPage}
         filters={
-          <SelectField value={entityType} onChange={(e) => { setEntityType(e.target.value); setPage(1); }} className="w-44">
+          <SelectField value={entityType} onChange={(e) => { setEntityType(e.target.value); setPage(1); }} className="w-full sm:w-44">
             <option value="">All Entities</option>
             {['PURCHASE_ORDER', 'GRN', 'STOCK_TRANSFER', 'STOCK_ADJUSTMENT', 'STOCK_COUNT', 'STOCK_RESERVATION', 'BATCH', 'PRODUCT', 'SUPPLIER', 'USER', 'ROLE', 'BRANCH'].map((e) => (
               <option key={e} value={e}>{e}</option>

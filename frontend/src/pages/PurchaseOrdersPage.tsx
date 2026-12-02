@@ -123,14 +123,14 @@ export function PurchaseOrdersPage() {
         onPageChange={setPage}
         filters={
           <>
-            <SelectField value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} className="w-44">
+            <SelectField value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} className="w-full sm:w-44">
               <option value="">All Statuses</option>
               {['DRAFT', 'SUBMITTED', 'APPROVED', 'PARTIALLY_RECEIVED', 'FULLY_RECEIVED', 'CLOSED', 'REJECTED', 'CANCELLED'].map((s) => (
                 <option key={s} value={s}>{s.replace(/_/g, ' ')}</option>
               ))}
             </SelectField>
-            <label className="flex items-center gap-1.5 text-xs font-medium px-2">
-              <input type="checkbox" checked={overdueOnly} onChange={(e) => setOverdueOnly(e.target.checked)} />
+            <label className="flex items-center gap-2 text-xs font-medium px-1 sm:px-2 min-h-[44px] sm:min-h-0 cursor-pointer">
+              <input type="checkbox" className="h-4 w-4 shrink-0" checked={overdueOnly} onChange={(e) => setOverdueOnly(e.target.checked)} />
               Overdue only
             </label>
           </>
@@ -182,35 +182,35 @@ export function PurchaseOrdersPage() {
                 </Button>
               </div>
               {poForm.items.map((it, idx) => (
-                <div key={idx} className="grid grid-cols-12 gap-2 items-end border rounded-md p-2.5 bg-secondary/20">
-                  <div className="col-span-5 space-y-1">
+                <div key={idx} className="grid grid-cols-2 sm:grid-cols-12 gap-2.5 sm:gap-2 items-end border rounded-md p-2.5 bg-secondary/20">
+                  <div className="col-span-2 sm:col-span-5 space-y-1">
                     <Label>Product</Label>
                     <SelectField required value={it.product_id} onChange={(e) => handleProductPick(idx, e.target.value)}>
                       <option value="">Select SKU...</option>
                       {(productsPage?.items || []).map((p) => <option key={p.id} value={p.id}>{p.sku} — {p.name}</option>)}
                     </SelectField>
                   </div>
-                  <div className="col-span-2 space-y-1">
+                  <div className="col-span-1 sm:col-span-2 space-y-1">
                     <Label>Qty</Label>
                     <Input type="number" step="1" min="1" required value={it.ordered_qty} onChange={(e) => {
                       const next = [...poForm.items]; next[idx].ordered_qty = e.target.value; setPoForm({ ...poForm, items: next });
                     }} />
                   </div>
-                  <div className="col-span-2 space-y-1">
+                  <div className="col-span-1 sm:col-span-2 space-y-1">
                     <Label>Unit Cost</Label>
                     <Input type="number" step="0.01" min="0" required value={it.unit_cost} onChange={(e) => {
                       const next = [...poForm.items]; next[idx].unit_cost = e.target.value; setPoForm({ ...poForm, items: next });
                     }} />
                   </div>
-                  <div className="col-span-2 space-y-1">
+                  <div className="col-span-1 sm:col-span-2 space-y-1">
                     <Label>Tax %</Label>
                     <Input type="number" step="0.01" min="0" value={it.tax_rate} onChange={(e) => {
                       const next = [...poForm.items]; next[idx].tax_rate = e.target.value; setPoForm({ ...poForm, items: next });
                     }} />
                   </div>
-                  <div className="col-span-1 flex justify-end">
+                  <div className="col-span-1 sm:col-span-1 flex justify-end">
                     {poForm.items.length > 1 && (
-                      <Button type="button" size="icon" variant="ghost" onClick={() => setPoForm((p) => ({ ...p, items: p.items.filter((_, i) => i !== idx) }))}>
+                      <Button type="button" size="icon" variant="ghost" aria-label="Remove line" onClick={() => setPoForm((p) => ({ ...p, items: p.items.filter((_, i) => i !== idx) }))}>
                         <Trash2 className="h-4 w-4 text-destructive" />
                       </Button>
                     )}
@@ -220,7 +220,7 @@ export function PurchaseOrdersPage() {
             </div>
 
             <div className="space-y-1"><Label>Notes</Label><Textarea value={poForm.notes} onChange={(e) => setPoForm({ ...poForm, notes: e.target.value })} /></div>
-            <div className="flex justify-end gap-2">
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
               <Button type="button" variant="outline" onClick={() => setCreateOpen(false)}>Cancel</Button>
               <Button type="submit" disabled={createMutation.isPending}>{createMutation.isPending ? 'Creating...' : 'Create Draft PO'}</Button>
             </div>

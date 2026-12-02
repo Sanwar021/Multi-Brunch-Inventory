@@ -126,11 +126,21 @@ export function AppLayout() {
   const { darkMode, toggleDarkMode, selectedBranchId, setSelectedBranchId, setCurrency, notify } = useApp();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [globalSearch, setGlobalSearch] = useState('');
   const [pwModalOpen, setPwModalOpen] = useState(false);
   const [curPw, setCurPw] = useState('');
   const [newPw, setNewPw] = useState('');
   const [pwSaving, setPwSaving] = useState(false);
+
+  useEffect(() => {
+    if (!sidebarOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSidebarOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [sidebarOpen]);
 
   const { data: orgData } = useQuery({
     queryKey: ['organization-currency'],
@@ -154,6 +164,8 @@ export function AppLayout() {
     e.preventDefault();
     const q = globalSearch.trim();
     if (!q) return;
+    setMobileSearchOpen(false);
+    setSidebarOpen(false);
     if (q.toUpperCase().startsWith('PO-')) navigate(`/procurement/purchase-orders?search=${encodeURIComponent(q)}`);
     else if (q.toUpperCase().startsWith('GRN-')) navigate(`/procurement/grns?search=${encodeURIComponent(q)}`);
     else if (q.toUpperCase().startsWith('TRF-')) navigate(`/transfers?search=${encodeURIComponent(q)}`);
@@ -199,7 +211,7 @@ export function AppLayout() {
                   onClick={onClickItem}
                   className={({ isActive }) =>
                     cn(
-                      'group flex items-center gap-2.5 rounded-md px-3 py-2 text-[13px] font-medium transition-all relative',
+                      'group flex items-center gap-2.5 rounded-md px-3 py-2.5 min-h-[44px] lg:min-h-0 lg:py-2 text-[13px] font-medium transition-all relative',
                       isActive
                         ? 'bg-primary text-primary-foreground shadow-subtle dark:bg-[#29211C] dark:text-[#F1EEE9] dark:shadow-none'
                         : 'text-foreground/75 hover:bg-secondary hover:text-foreground dark:text-[#B7B0A8] dark:hover:bg-[#242220] dark:hover:text-[#F1EEE9]',
@@ -246,74 +258,188 @@ export function AppLayout() {
 
       {/* Mobile Drawer */}
       {sidebarOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex no-print">
+        <div className="fixed inset-0 z-50 lg:hidden flex no-print" role="dialog" aria-modal="true" aria-label="Navigation menu">
           <div className="fixed inset-0 bg-black/45" onClick={() => setSidebarOpen(false)} />
-          <aside className="relative w-72 max-w-[85vw] bg-card border-r flex flex-col z-10 dark:bg-[#151515] dark:border-[#292725]">
-            <div className="h-16 flex items-center justify-between px-4 border-b dark:border-[#292725]">
-              <span className="font-semibold text-sm tracking-tight dark:text-[#F1EEE9]">ATLAS ENTERPRISE</span>
-              <Button variant="ghost" size="icon" onClick={() => setSidebarOpen(false)}>
+          <aside className="relative h-full max-h-[100dvh] w-72 max-w-[85vw] bg-card border-r flex flex-col z-10 dark:bg-[#151515] dark:border-[#292725]">
+            <div className="h-16 flex items-center justify-between gap-2 px-4 border-b shrink-0 dark:border-[#292725]">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="h-8 w-8 shrink-0 rounded-md bg-primary flex items-center justify-center border border-gold/40 shadow-subtle dark:bg-[#29211C] dark:border-[#63402D]">
+                  <span className="text-sm font-bold tracking-wider text-gold dark:text-[#E39160]">A</span>
+                </div>
+                <div className="min-w-0">
+                  <span className="font-semibold text-sm tracking-tight block truncate dark:text-[#F1EEE9]">ATLAS ENTERPRISE</span>
+                  <p className="text-[10px] uppercase tracking-widest text-muted-foreground truncate dark:text-[#827B73]">Inventory &amp; Procurement</p>
+                </div>
+              </div>
+              <Button variant="ghost" size="icon" aria-label="Close navigation menu" onClick={() => setSidebarOpen(false)}>
                 <X className="h-4 w-4" />
               </Button>
             </div>
+
+            <form onSubmit={handleGlobalSearch} className="p-3 border-b sm:hidden shrink-0 dark:border-[#292725]">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground dark:text-[#AAA39B] pointer-events-none" />
+                <Input
+                  value={globalSearch}
+                  onChange={(e) => setGlobalSearch(e.target.value)}
+                  placeholder="Search SKU, PO-#, GRN-#..."
+                  aria-label="Global search"
+                  className="pl-9 bg-background/80 dark:bg-[#1B1B1B]"
+                />
+              </div>
+            </form>
+
             {renderNav(() => setSidebarOpen(false))}
+
+            <div className="p-3 border-t bg-secondary/30 text-xs shrink-0 space-y-2.5 dark:border-[#292725] dark:bg-[#151515]">
+              <div className="min-w-0">
+                <p className="font-medium truncate dark:text-[#E5E0DA]">{user?.full_name}</p>
+                <p className="text-muted-foreground truncate dark:text-[#827B73]">{user?.roles.map((r) => r.name).join(', ')}</p>
+              </div>
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="flex-1"
+                  onClick={() => {
+                    setSidebarOpen(false);
+                    setPwModalOpen(true);
+                  }}
+                >
+                  <KeyRound className="h-3.5 w-3.5" /> Password
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="flex-1"
+                  onClick={() => void logout()}
+                >
+                  <LogOut className="h-3.5 w-3.5" /> Sign Out
+                </Button>
+              </div>
+            </div>
           </aside>
         </div>
       )}
 
       {/* Main Content Shell */}
       <div className="flex-1 lg:pl-64 flex flex-col min-w-0">
-        <header className="sticky top-0 z-30 h-16 border-b bg-card/90 backdrop-blur-sm px-4 sm:px-6 flex items-center justify-between gap-3 dark:bg-[#151515]/95 dark:border-[#292725] no-print">
-          <div className="flex items-center gap-3 flex-1 min-w-0">
-            <Button variant="ghost" size="icon" className="lg:hidden shrink-0" onClick={() => setSidebarOpen(true)}>
-              <Menu className="h-5 w-5" />
-            </Button>
-
-            <form onSubmit={handleGlobalSearch} className="relative hidden sm:block w-full max-w-sm">
-              <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground dark:text-[#AAA39B]" />
-              <Input
-                value={globalSearch}
-                onChange={(e) => setGlobalSearch(e.target.value)}
-                placeholder="Search SKU, PO-#, GRN-#, TRF-#, TXN-#..."
-                className="pl-9 bg-background/80 h-9 dark:bg-[#1B1B1B] dark:text-[#E5E0DA] dark:border-[#34312E] dark:placeholder:text-[#827B73] dark:focus-visible:border-[#D47A45]"
-              />
-            </form>
-          </div>
-
-          <div className="flex items-center gap-2 sm:gap-3">
-            <div className="w-44 sm:w-56">
-              <SelectField
-                aria-label="Global branch filter"
-                value={selectedBranchId}
-                onChange={(e) => setSelectedBranchId(e.target.value)}
-                className="h-9 text-xs font-medium"
+        <header className="sticky top-0 z-30 border-b bg-card/90 backdrop-blur-sm dark:bg-[#151515]/95 dark:border-[#292725] no-print">
+          <div className="h-16 px-2.5 sm:px-6 flex items-center justify-between gap-1.5 sm:gap-3">
+            <div className="flex items-center gap-1.5 sm:gap-3 sm:flex-1 min-w-0">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="lg:hidden shrink-0"
+                aria-label="Open navigation menu"
+                aria-expanded={sidebarOpen}
+                onClick={() => setSidebarOpen(true)}
               >
-                <option value="">
-                  {user?.all_branches_access ? 'All Organization Branches' : 'All Authorized Branches'}
-                </option>
-                {branches.map((b) => (
-                  <option key={b.id} value={b.id}>
-                    {b.code} — {b.name}
-                  </option>
-                ))}
-              </SelectField>
+                <Menu className="h-5 w-5" />
+              </Button>
+
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="sm:hidden shrink-0"
+                aria-label="Toggle global search"
+                aria-expanded={mobileSearchOpen}
+                onClick={() => setMobileSearchOpen((v) => !v)}
+              >
+                <Search className="h-4 w-4" />
+              </Button>
+
+              <form onSubmit={handleGlobalSearch} className="relative hidden sm:block flex-1 min-w-0 max-w-xs xl:max-w-sm">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground dark:text-[#AAA39B] pointer-events-none" />
+                <Input
+                  value={globalSearch}
+                  onChange={(e) => setGlobalSearch(e.target.value)}
+                  placeholder="Search SKU, PO-#, GRN-#, TRF-#, TXN-#..."
+                  aria-label="Global search"
+                  className="pl-9 bg-background/80 sm:h-9 dark:bg-[#1B1B1B] dark:text-[#E5E0DA] dark:border-[#34312E] dark:placeholder:text-[#827B73] dark:focus-visible:border-[#D47A45]"
+                />
+              </form>
             </div>
 
-            <Button variant="outline" size="icon" onClick={toggleDarkMode} title="Toggle theme">
-              {darkMode ? <Sun className="h-4 w-4 text-[#E39160]" /> : <Moon className="h-4 w-4" />}
-            </Button>
+            <div className="flex items-center justify-end gap-1.5 sm:gap-2.5 flex-1 sm:flex-none min-w-0">
+              <div className="flex-1 min-w-0 max-w-[14rem] sm:flex-none sm:w-44 xl:w-56">
+                <SelectField
+                  aria-label="Global branch filter"
+                  value={selectedBranchId}
+                  onChange={(e) => setSelectedBranchId(e.target.value)}
+                  className="sm:h-9 sm:text-xs font-medium truncate"
+                >
+                  <option value="">
+                    {user?.all_branches_access ? 'All Organization Branches' : 'All Authorized Branches'}
+                  </option>
+                  {branches.map((b) => (
+                    <option key={b.id} value={b.id}>
+                      {b.code} — {b.name}
+                    </option>
+                  ))}
+                </SelectField>
+              </div>
 
-            <Button variant="outline" size="sm" onClick={() => setPwModalOpen(true)} title="Change password" className="hidden md:inline-flex">
-              <KeyRound className="h-3.5 w-3.5" />
-            </Button>
+              <Button
+                variant="outline"
+                size="icon"
+                className="shrink-0"
+                onClick={toggleDarkMode}
+                title="Toggle theme"
+                aria-label="Toggle theme"
+              >
+                {darkMode ? <Sun className="h-4 w-4 text-[#E39160]" /> : <Moon className="h-4 w-4" />}
+              </Button>
 
-            <Button variant="outline" size="sm" onClick={() => void logout()} title="Sign out">
-              <LogOut className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Sign Out</span>
-            </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setPwModalOpen(true)}
+                title="Change password"
+                aria-label="Change password"
+                className="hidden md:inline-flex shrink-0"
+              >
+                <KeyRound className="h-3.5 w-3.5" />
+              </Button>
+
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => void logout()}
+                title="Sign out"
+                aria-label="Sign out"
+                className="shrink-0 w-11 px-0 sm:w-auto sm:px-3"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Sign Out</span>
+              </Button>
+            </div>
           </div>
+
+          {mobileSearchOpen && (
+            <form onSubmit={handleGlobalSearch} className="sm:hidden border-t px-2.5 py-2 flex items-center gap-2 dark:border-[#292725]">
+              <div className="relative flex-1 min-w-0">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground dark:text-[#AAA39B] pointer-events-none" />
+                <Input
+                  autoFocus
+                  value={globalSearch}
+                  onChange={(e) => setGlobalSearch(e.target.value)}
+                  placeholder="Search SKU, PO-#, GRN-#, TRF-#, TXN-#..."
+                  aria-label="Mobile global search"
+                  className="pl-9 bg-background/80 dark:bg-[#1B1B1B]"
+                />
+              </div>
+              <Button type="submit" size="sm" className="shrink-0">
+                Go
+              </Button>
+            </form>
+          )}
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto">
+        <main className="flex-1 p-3 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto min-w-0">
           <Outlet />
         </main>
       </div>
@@ -332,7 +458,7 @@ export function AppLayout() {
               <label className="text-xs font-medium">New Password (min 8 chars)</label>
               <Input type="password" required minLength={8} value={newPw} onChange={(e) => setNewPw(e.target.value)} />
             </div>
-            <div className="flex justify-end gap-2">
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
               <Button type="button" variant="outline" onClick={() => setPwModalOpen(false)}>
                 Cancel
               </Button>

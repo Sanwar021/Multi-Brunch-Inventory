@@ -29,6 +29,7 @@ import {
 import { apiRequest } from '@/lib/api';
 import { useApp } from '@/contexts/AppContext';
 import type { DashboardMetrics } from '@/types/api';
+import { useIsMobile, usePrefersReducedMotion } from '@/lib/responsive';
 import { formatCurrency, formatNumber, getCurrencySymbol } from '@/lib/utils';
 import { KpiCard, PageHeader } from '@/components/common/CommonComponents';
 import { Button } from '@/components/ui/button';
@@ -39,6 +40,8 @@ const DARK_CHART_COLORS = ['#D47A45', '#E39160', '#B9AA98', '#899C85', '#84919A'
 
 export function DashboardPage() {
   const { selectedBranchId, darkMode, currency } = useApp();
+  const isMobile = useIsMobile();
+  const reducedMotion = usePrefersReducedMotion();
   const currSym = getCurrencySymbol(currency);
   const primaryBar = darkMode ? '#D47A45' : '#142648';
   const secondaryBar = darkMode ? '#E39160' : '#B8974A';
@@ -151,8 +154,8 @@ export function DashboardPage() {
             />
           </div>
 
-          <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
-            <Link to="/inventory/stock?low_stock=true" className="block">
+          <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
+            <Link to="/inventory/stock?low_stock=true" className="block min-w-0">
               <KpiCard
                 title="Low-Stock Products"
                 value={data.low_stock_products}
@@ -195,14 +198,22 @@ export function DashboardPage() {
                 <CardTitle>Inventory Valuation by Branch</CardTitle>
                 <CardDescription>Total capital deployed across authorized regional warehouses</CardDescription>
               </CardHeader>
-              <CardContent className="h-72">
+              <CardContent className="h-64 sm:h-72">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={branchChart} margin={{ top: 8, right: 12, left: 0, bottom: 8 }}>
+                  <BarChart data={branchChart} margin={isMobile ? { top: 8, right: 8, left: -8, bottom: 16 } : { top: 8, right: 12, left: 0, bottom: 8 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
-                    <XAxis dataKey="name" tick={{ fontSize: 11, fill: tickColor }} />
-                    <YAxis tick={{ fontSize: 11, fill: tickColor }} tickFormatter={(v) => `${currSym}${Math.round(v / 1000)}k`} />
+                    <XAxis
+                      dataKey="name"
+                      interval={0}
+                      angle={isMobile ? -20 : 0}
+                      textAnchor={isMobile ? 'end' : 'middle'}
+                      height={isMobile ? 48 : 30}
+                      tick={{ fontSize: isMobile ? 10 : 11, fill: tickColor }}
+                      tickFormatter={(v: string) => (isMobile && v.length > 13 ? `${v.slice(0, 12)}…` : v)}
+                    />
+                    <YAxis width={isMobile ? 44 : 56} tick={{ fontSize: isMobile ? 10 : 11, fill: tickColor }} tickFormatter={(v) => `${currSym}${Math.round(v / 1000)}k`} />
                     <Tooltip contentStyle={tooltipStyle} formatter={(val: number) => formatCurrency(val)} />
-                    <Bar dataKey="value" name="Stock Value" fill={primaryBar} radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="value" name="Stock Value" fill={primaryBar} radius={[4, 4, 0, 0]} isAnimationActive={!reducedMotion} />
                   </BarChart>
                 </ResponsiveContainer>
               </CardContent>
@@ -213,16 +224,16 @@ export function DashboardPage() {
                 <CardTitle>Stock Movement Velocity (14 Days)</CardTitle>
                 <CardDescription>Daily ledger-verified receipts, issues, and inter-branch transfers</CardDescription>
               </CardHeader>
-              <CardContent className="h-72">
+              <CardContent className="h-64 sm:h-72">
                 <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={movementChart} margin={{ top: 8, right: 12, left: 0, bottom: 8 }}>
+                  <AreaChart data={movementChart} margin={isMobile ? { top: 8, right: 8, left: -12, bottom: 8 } : { top: 8, right: 12, left: 0, bottom: 8 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
-                    <XAxis dataKey="date" tick={{ fontSize: 11, fill: tickColor }} />
-                    <YAxis tick={{ fontSize: 11, fill: tickColor }} />
+                    <XAxis dataKey="date" minTickGap={isMobile ? 16 : 8} tick={{ fontSize: isMobile ? 10 : 11, fill: tickColor }} />
+                    <YAxis width={isMobile ? 36 : 48} tick={{ fontSize: isMobile ? 10 : 11, fill: tickColor }} />
                     <Tooltip contentStyle={tooltipStyle} />
-                    <Area type="monotone" dataKey="Inbound" stroke={primaryBar} fill={primaryBar} fillOpacity={0.22} />
-                    <Area type="monotone" dataKey="Outbound" stroke={secondaryBar} fill={secondaryBar} fillOpacity={0.22} />
-                    <Area type="monotone" dataKey="Transfer" stroke={transferLine} fill={transferLine} fillOpacity={0.16} />
+                    <Area type="monotone" dataKey="Inbound" stroke={primaryBar} fill={primaryBar} fillOpacity={0.22} isAnimationActive={!reducedMotion} />
+                    <Area type="monotone" dataKey="Outbound" stroke={secondaryBar} fill={secondaryBar} fillOpacity={0.22} isAnimationActive={!reducedMotion} />
+                    <Area type="monotone" dataKey="Transfer" stroke={transferLine} fill={transferLine} fillOpacity={0.16} isAnimationActive={!reducedMotion} />
                   </AreaChart>
                 </ResponsiveContainer>
               </CardContent>
@@ -233,34 +244,37 @@ export function DashboardPage() {
                 <CardTitle>Inventory Distribution by Category</CardTitle>
                 <CardDescription>Valuation share across product categories</CardDescription>
               </CardHeader>
-              <CardContent className="h-72 flex items-center">
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={categoryChart}
-                      dataKey="value"
-                      nameKey="name"
-                      cx="50%"
-                      cy="50%"
-                      innerRadius={56}
-                      outerRadius={92}
-                      paddingAngle={2}
-                    >
-                      {categoryChart.map((_, i) => (
-                        <Cell key={i} fill={chartColors[i % chartColors.length]} />
-                      ))}
-                    </Pie>
-                    <Tooltip contentStyle={tooltipStyle} formatter={(val: number) => formatCurrency(val)} />
-                  </PieChart>
-                </ResponsiveContainer>
-                <div className="w-48 space-y-2 text-xs shrink-0 hidden sm:block">
+              <CardContent className="flex flex-col sm:flex-row sm:h-72 items-center gap-4">
+                <div className="w-full h-56 sm:h-full flex-1 min-w-0">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie
+                        data={categoryChart}
+                        dataKey="value"
+                        nameKey="name"
+                        cx="50%"
+                        cy="50%"
+                        innerRadius={isMobile ? 46 : 56}
+                        outerRadius={isMobile ? 78 : 92}
+                        paddingAngle={2}
+                        isAnimationActive={!reducedMotion}
+                      >
+                        {categoryChart.map((_, i) => (
+                          <Cell key={i} fill={chartColors[i % chartColors.length]} />
+                        ))}
+                      </Pie>
+                      <Tooltip contentStyle={tooltipStyle} formatter={(val: number) => formatCurrency(val)} />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </div>
+                <div className="w-full sm:w-48 grid grid-cols-1 gap-1.5 sm:space-y-1 text-xs shrink-0">
                   {categoryChart.map((c, i) => (
-                    <div key={c.name} className="flex items-center justify-between gap-2">
-                      <span className="flex items-center gap-1.5 truncate">
+                    <div key={c.name} className="flex items-center justify-between gap-2 min-w-0">
+                      <span className="flex items-center gap-1.5 min-w-0">
                         <span className="h-2.5 w-2.5 rounded-sm shrink-0" style={{ backgroundColor: chartColors[i % chartColors.length] }} />
                         <span className="truncate">{c.name}</span>
                       </span>
-                      <span className="font-mono tabular-nums text-muted-foreground">{formatCurrency(c.value)}</span>
+                      <span className="font-mono tabular-nums text-muted-foreground shrink-0">{formatCurrency(c.value)}</span>
                     </div>
                   ))}
                 </div>
@@ -272,14 +286,14 @@ export function DashboardPage() {
                 <CardTitle>Monthly Purchase Order Spend</CardTitle>
                 <CardDescription>Approved and active procurement commitments</CardDescription>
               </CardHeader>
-              <CardContent className="h-72">
+              <CardContent className="h-64 sm:h-72">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={purchaseChart} margin={{ top: 8, right: 12, left: 0, bottom: 8 }}>
+                  <BarChart data={purchaseChart} margin={isMobile ? { top: 8, right: 8, left: -8, bottom: 8 } : { top: 8, right: 12, left: 0, bottom: 8 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
-                    <XAxis dataKey="month" tick={{ fontSize: 11, fill: tickColor }} />
-                    <YAxis tick={{ fontSize: 11, fill: tickColor }} tickFormatter={(v) => `${currSym}${Math.round(v / 1000)}k`} />
+                    <XAxis dataKey="month" tick={{ fontSize: isMobile ? 10 : 11, fill: tickColor }} />
+                    <YAxis width={isMobile ? 44 : 56} tick={{ fontSize: isMobile ? 10 : 11, fill: tickColor }} tickFormatter={(v) => `${currSym}${Math.round(v / 1000)}k`} />
                     <Tooltip contentStyle={tooltipStyle} formatter={(val: number) => formatCurrency(val)} />
-                    <Bar dataKey="Value" name="PO Value" fill={secondaryBar} radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="Value" name="PO Value" fill={secondaryBar} radius={[4, 4, 0, 0]} isAnimationActive={!reducedMotion} />
                   </BarChart>
                 </ResponsiveContainer>
               </CardContent>

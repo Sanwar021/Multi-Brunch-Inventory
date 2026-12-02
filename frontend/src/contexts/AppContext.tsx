@@ -57,7 +57,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   return (
     <AppContext.Provider value={{ darkMode, toggleDarkMode, selectedBranchId, setSelectedBranchId, currency, setCurrency, notify }}>
       {children}
-      <div className="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-md no-print">
+      <div className="fixed bottom-3 left-3 right-3 sm:left-auto sm:bottom-4 sm:right-4 z-50 flex flex-col gap-2 sm:w-full sm:max-w-md no-print">
         {toasts.map((t) => (
           <div
             key={t.id}
@@ -68,13 +68,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             ) : (
               <AlertTriangle className="h-5 w-5 text-destructive dark:text-[#C77C70] shrink-0 mt-0.5" />
             )}
-            <div className="flex-1 text-sm">
-              <p className="font-semibold">{t.title}</p>
-              {t.message && <p className="text-muted-foreground mt-0.5">{t.message}</p>}
+            <div className="flex-1 min-w-0 text-sm">
+              <p className="font-semibold break-words">{t.title}</p>
+              {t.message && <p className="text-muted-foreground mt-0.5 break-words">{t.message}</p>}
             </div>
             <button
+              type="button"
+              aria-label="Dismiss notification"
               onClick={() => setToasts((prev) => prev.filter((x) => x.id !== t.id))}
-              className="text-muted-foreground hover:text-foreground"
+              className="flex h-9 w-9 shrink-0 -mr-1.5 -mt-1 items-center justify-center rounded-md text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <X className="h-4 w-4" />
             </button>

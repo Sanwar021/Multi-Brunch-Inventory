@@ -57,21 +57,21 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-4 sm:p-8">
-      <div className="w-full max-w-4xl grid gap-6 lg:grid-cols-5 items-stretch">
-        <div className="lg:col-span-2 rounded-xl bg-primary text-primary-foreground p-7 flex flex-col justify-between border border-gold/30 shadow-elevated dark:bg-[#151515] dark:text-[#F1EEE9] dark:border-[#34312E]">
+    <div className="min-h-screen bg-background flex items-center justify-center p-3 sm:p-6 lg:p-8">
+      <div className="w-full max-w-4xl grid gap-5 sm:gap-6 lg:grid-cols-5 items-stretch">
+        <div className="lg:col-span-2 rounded-xl bg-primary text-primary-foreground p-5 sm:p-7 flex flex-col justify-between border border-gold/30 shadow-elevated dark:bg-[#151515] dark:text-[#F1EEE9] dark:border-[#34312E] min-w-0">
           <div>
             <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-md bg-white/10 border border-gold/50 flex items-center justify-center dark:bg-[#29211C] dark:border-[#63402D]">
+              <div className="h-10 w-10 shrink-0 rounded-md bg-white/10 border border-gold/50 flex items-center justify-center dark:bg-[#29211C] dark:border-[#63402D]">
                 <span className="text-lg font-bold text-gold dark:text-[#E39160]">A</span>
               </div>
-              <div>
-                <p className="font-semibold tracking-wider text-sm">ATLAS ENTERPRISE</p>
-                <p className="text-[11px] text-primary-foreground/70 uppercase tracking-widest dark:text-[#AAA39B]">Inventory &amp; Procurement</p>
+              <div className="min-w-0">
+                <p className="font-semibold tracking-wider text-sm truncate">ATLAS ENTERPRISE</p>
+                <p className="text-[11px] text-primary-foreground/70 uppercase tracking-widest dark:text-[#AAA39B] truncate">Inventory &amp; Procurement</p>
               </div>
             </div>
 
-            <h1 className="mt-8 text-2xl font-semibold tracking-tight leading-snug">
+            <h1 className="mt-6 sm:mt-8 text-[clamp(1.25rem,1.05rem+1vw,1.5rem)] font-semibold tracking-tight leading-snug">
               Auditable multi-branch stock precision.
             </h1>
             <p className="mt-3 text-sm text-primary-foreground/80 leading-relaxed dark:text-[#B7B0A8]">
@@ -120,17 +120,17 @@ export function LoginPage() {
                   Sample Demo Accounts (Password: <code className="font-mono text-foreground">AtlasDemo@2026</code>)
                 </p>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-1.5">
                 {DEMO_ACCOUNTS.map((acc) => (
                   <button
                     key={acc.email}
                     type="button"
                     onClick={() => fillDemo(acc.email)}
-                    className="text-left rounded-md border bg-secondary/40 hover:bg-secondary px-2.5 py-1.5 transition-colors"
+                    className="min-h-[44px] sm:min-h-0 text-left rounded-md border bg-secondary/40 hover:bg-secondary px-3 py-2 sm:px-2.5 sm:py-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring min-w-0"
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold">{acc.label}</span>
-                      <span className="text-[10px] text-muted-foreground">{acc.scope}</span>
+                    <div className="flex items-center justify-between gap-2 min-w-0">
+                      <span className="text-xs font-semibold truncate">{acc.label}</span>
+                      <span className="text-[10px] text-muted-foreground shrink-0">{acc.scope}</span>
                     </div>
                     <p className="text-[11px] font-mono text-muted-foreground truncate">{acc.email}</p>
                   </button>

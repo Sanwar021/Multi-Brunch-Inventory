@@ -87,7 +87,7 @@ export function BatchesPage() {
         total={data?.total}
         onPageChange={setPage}
         filters={
-          <SelectField value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} className="w-40">
+          <SelectField value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} className="w-full sm:w-40">
             <option value="">All Statuses</option>
             <option value="ACTIVE">Active</option>
             <option value="QUARANTINED">Quarantined</option>
@@ -165,7 +165,7 @@ export function BatchDetailPage() {
         }
       />
 
-      <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard title="Available Sellable" value={formatNumber(batch.available_qty, 0)} highlight />
         <KpiCard title="On-Hand / Initial" value={`${formatNumber(batch.on_hand_qty, 0)} / ${formatNumber(batch.initial_qty, 0)}`} />
         <KpiCard title="Quarantined" value={formatNumber(batch.quarantined_qty, 0)} />
@@ -174,7 +174,7 @@ export function BatchDetailPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center justify-between text-sm">
+          <CardTitle className="flex flex-wrap items-center justify-between gap-2 text-sm">
             <span>Provenance &amp; Status</span>
             <StatusBadge status={batch.status} />
           </CardTitle>

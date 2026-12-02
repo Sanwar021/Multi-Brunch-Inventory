@@ -72,7 +72,7 @@ export function TransfersPage({ inTransitOnly = false }: { inTransitOnly?: boole
         onPageChange={setPage}
         filters={
           !inTransitOnly && (
-            <SelectField value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} className="w-44">
+            <SelectField value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} className="w-full sm:w-44">
               <option value="">All Statuses</option>
               {['DRAFT', 'SUBMITTED', 'APPROVED', 'DISPATCHED', 'PARTIALLY_RECEIVED', 'RECEIVED', 'CLOSED', 'REJECTED', 'CANCELLED'].map((s) => (
                 <option key={s} value={s}>{s.replace(/_/g, ' ')}</option>
@@ -183,8 +183,8 @@ export function CreateTransferPage() {
                 const prod = (productsPage?.items || []).find((p) => p.id === it.product_id);
                 const matchingBatches = (sourceBatches?.items || []).filter((b) => b.product_id === it.product_id && Number(b.available_qty) > 0);
                 return (
-                  <div key={idx} className="grid grid-cols-12 gap-2 items-end border rounded-md p-3 bg-secondary/20">
-                    <div className="col-span-5 space-y-1">
+                  <div key={idx} className="grid grid-cols-2 sm:grid-cols-12 gap-2.5 sm:gap-2 items-end border rounded-md p-3 bg-secondary/20">
+                    <div className="col-span-2 sm:col-span-5 space-y-1">
                       <Label>Product *</Label>
                       <SelectField required value={it.product_id} onChange={(e) => {
                         const next = [...form.items]; next[idx].product_id = e.target.value; next[idx].source_batch_id = ''; setForm({ ...form, items: next });
@@ -193,7 +193,7 @@ export function CreateTransferPage() {
                         {(productsPage?.items || []).map((p) => <option key={p.id} value={p.id}>{p.sku} — {p.name}</option>)}
                       </SelectField>
                     </div>
-                    <div className="col-span-4 space-y-1">
+                    <div className="col-span-2 sm:col-span-4 space-y-1">
                       <Label>Source Batch {prod?.track_batch ? '*' : '(Optional)'}</Label>
                       <SelectField required={!!prod?.track_batch} value={it.source_batch_id} onChange={(e) => {
                         const next = [...form.items]; next[idx].source_batch_id = e.target.value; setForm({ ...form, items: next });
@@ -206,15 +206,15 @@ export function CreateTransferPage() {
                         ))}
                       </SelectField>
                     </div>
-                    <div className="col-span-2 space-y-1">
+                    <div className="col-span-1 sm:col-span-2 space-y-1">
                       <Label>Qty *</Label>
                       <Input type="number" step="0.01" min="0.01" required value={it.requested_qty} onChange={(e) => {
                         const next = [...form.items]; next[idx].requested_qty = e.target.value; setForm({ ...form, items: next });
                       }} />
                     </div>
-                    <div className="col-span-1 flex justify-end">
+                    <div className="col-span-1 sm:col-span-1 flex justify-end">
                       {form.items.length > 1 && (
-                        <Button type="button" size="icon" variant="ghost" onClick={() => setForm((f) => ({ ...f, items: f.items.filter((_, i) => i !== idx) }))}>
+                        <Button type="button" size="icon" variant="ghost" aria-label="Remove transfer line" onClick={() => setForm((f) => ({ ...f, items: f.items.filter((_, i) => i !== idx) }))}>
                           <Trash2 className="h-4 w-4 text-destructive" />
                         </Button>
                       )}
@@ -225,7 +225,7 @@ export function CreateTransferPage() {
             </div>
 
             <div className="space-y-1"><Label>Transfer Notes</Label><Textarea value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
-            <div className="flex justify-end gap-2">
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
               <Button type="button" variant="outline" onClick={() => navigate('/transfers')}>Cancel</Button>
               <Button type="submit" disabled={createMutation.isPending}>{createMutation.isPending ? 'Creating...' : 'Create Draft Transfer'}</Button>
             </div>
@@ -420,7 +420,7 @@ export function TransferDetailPage() {
               <Label>Carrier / Tracking / Waybill Reference</Label>
               <Input value={dispatchRef} onChange={(e) => setDispatchRef(e.target.value)} placeholder="TRK-99201" />
             </div>
-            <div className="flex justify-end gap-2 pt-2">
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2">
               <Button variant="outline" onClick={() => setDispatchOpen(false)}>Cancel</Button>
               <Button onClick={() => dispatchMutation.mutate()} disabled={dispatchMutation.isPending}>
                 {dispatchMutation.isPending ? 'Dispatching...' : 'Confirm Dispatch'}
@@ -439,11 +439,11 @@ export function TransferDetailPage() {
               const vals = recvLines[it.id] || { accepted: it.remaining_in_transit_qty, damaged: '0', shortage: '0' };
               return (
                 <div key={it.id} className="border rounded-md p-3 bg-secondary/20 space-y-2">
-                  <div className="flex justify-between text-xs font-semibold">
+                  <div className="flex flex-wrap justify-between gap-1 text-xs font-semibold">
                     <span>{it.product_sku} — {it.product_name} {it.batch_number ? `(Lot ${it.batch_number})` : ''}</span>
                     <span>In Transit: {formatNumber(it.remaining_in_transit_qty, 0)}</span>
                   </div>
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                     <div>
                       <Label>Accepted</Label>
                       <Input type="number" step="0.01" min="0" value={vals.accepted} onChange={(e) => setRecvLines((p) => ({ ...p, [it.id]: { ...vals, accepted: e.target.value } }))} />
@@ -460,7 +460,7 @@ export function TransferDetailPage() {
                 </div>
               );
             })}
-            <div className="flex justify-end gap-2 pt-2">
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2">
               <Button variant="outline" onClick={() => setReceiveOpen(false)}>Cancel</Button>
               <Button onClick={() => receiveMutation.mutate()} disabled={receiveMutation.isPending}>
                 {receiveMutation.isPending ? 'Posting Receipt...' : 'Post Transfer Receipt'}

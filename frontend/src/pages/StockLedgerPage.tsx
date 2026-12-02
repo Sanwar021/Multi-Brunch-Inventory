@@ -92,7 +92,7 @@ export function StockLedgerPage() {
       render: (r) =>
         !r.reversal_of_id && (
           <PermissionGate permission="inventory:approve_adjustment">
-            <Button variant="ghost" size="sm" onClick={() => setReverseTarget(r)} title="Create reversing entry">
+            <Button variant="ghost" size="sm" className="min-w-[44px] sm:min-w-0" onClick={() => setReverseTarget(r)} title="Create reversing entry" aria-label="Create reversing entry">
               <Undo2 className="h-3.5 w-3.5" />
             </Button>
           </PermissionGate>
@@ -107,8 +107,8 @@ export function StockLedgerPage() {
         description="Append-only transaction log of every stock mutation across all branches and warehouses."
       />
 
-      <div className="rounded-lg border border-gold/40 bg-gold-muted/50 px-4 py-2.5 flex items-center gap-2.5 text-xs dark:border-[#63402D] dark:bg-[#29211C] dark:text-[#E5E0DA]">
-        <ShieldAlert className="h-4 w-4 text-gold shrink-0" />
+      <div className="rounded-lg border border-gold/40 bg-gold-muted/50 px-4 py-2.5 flex items-start sm:items-center gap-2.5 text-xs dark:border-[#63402D] dark:bg-[#29211C] dark:text-[#E5E0DA]">
+        <ShieldAlert className="h-4 w-4 text-gold shrink-0 mt-0.5 sm:mt-0" />
         <span>
           <strong>Ledger Immutability Policy:</strong> Posted ledger entries are locked at the database trigger level and cannot be edited or deleted. Corrections require an auditable reversing transaction.
         </span>
@@ -130,13 +130,13 @@ export function StockLedgerPage() {
         onPageChange={setPage}
         filters={
           <>
-            <SelectField value={txnType} onChange={(e) => { setTxnType(e.target.value); setPage(1); }} className="w-44">
+            <SelectField value={txnType} onChange={(e) => { setTxnType(e.target.value); setPage(1); }} className="w-full sm:w-44">
               <option value="">All Transaction Types</option>
               {['PURCHASE_RECEIPT', 'PO_INCOMING', 'PO_INCOMING_RELEASE', 'STOCK_ISSUE', 'TRANSFER_OUT', 'TRANSFER_IN', 'IN_TRANSIT_IN', 'IN_TRANSIT_OUT', 'RESERVATION', 'RESERVATION_RELEASE', 'STOCK_ADJUSTMENT', 'COUNT_ADJUSTMENT', 'QUARANTINE_IN', 'QUARANTINE_OUT', 'DAMAGE_RECORD', 'REVERSAL'].map((t) => (
                 <option key={t} value={t}>{t}</option>
               ))}
             </SelectField>
-            <SelectField value={bucket} onChange={(e) => { setBucket(e.target.value); setPage(1); }} className="w-36">
+            <SelectField value={bucket} onChange={(e) => { setBucket(e.target.value); setPage(1); }} className="w-full sm:w-36">
               <option value="">All Buckets</option>
               {['ON_HAND', 'RESERVED', 'INCOMING', 'IN_TRANSIT', 'QUARANTINED', 'DAMAGED'].map((b) => (
                 <option key={b} value={b}>{b}</option>

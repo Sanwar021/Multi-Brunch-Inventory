@@ -173,7 +173,7 @@ export function GRNsPage() {
         total={data?.total}
         onPageChange={setPage}
         filters={
-          <SelectField value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} className="w-36">
+          <SelectField value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} className="w-full sm:w-36">
             <option value="">All Statuses</option>
             <option value="DRAFT">Draft</option>
             <option value="POSTED">Posted</option>
@@ -203,7 +203,7 @@ export function GRNsPage() {
               <div className="space-y-2 max-h-80 overflow-y-auto pr-1">
                 {lines.map((l, idx) => (
                   <div key={l.po_item_id} className="rounded-md border p-3 bg-secondary/20 space-y-2">
-                    <div className="flex items-center justify-between text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-1 text-xs">
                       <span className="font-semibold">{l.sku} — {l.name}</span>
                       <span className="text-muted-foreground">Open PO Remaining: <strong>{l.remaining}</strong></span>
                     </div>
@@ -220,19 +220,19 @@ export function GRNsPage() {
                           const next = [...lines]; next[idx].rejected_qty = e.target.value; setLines(next);
                         }} />
                       </div>
-                      <div>
+                      <div className="col-span-2 sm:col-span-1">
                         <Label>Batch #{l.track_batch ? ' *' : ''}</Label>
                         <Input required={l.track_batch} value={l.batch_number} onChange={(e) => {
                           const next = [...lines]; next[idx].batch_number = e.target.value; setLines(next);
                         }} />
                       </div>
-                      <div>
+                      <div className="col-span-2 sm:col-span-1">
                         <Label>Mfg Date</Label>
                         <Input type="date" value={l.manufacturing_date} onChange={(e) => {
                           const next = [...lines]; next[idx].manufacturing_date = e.target.value; setLines(next);
                         }} />
                       </div>
-                      <div>
+                      <div className="col-span-2 sm:col-span-1">
                         <Label>Expiry Date{l.track_expiry ? ' *' : ''}</Label>
                         <Input type="date" required={l.track_expiry} value={l.expiry_date} onChange={(e) => {
                           const next = [...lines]; next[idx].expiry_date = e.target.value; setLines(next);
@@ -245,7 +245,7 @@ export function GRNsPage() {
             )}
 
             <div className="space-y-1"><Label>Inspection Notes</Label><Textarea value={notes} onChange={(e) => setNotes(e.target.value)} /></div>
-            <div className="flex justify-end gap-2">
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
               <Button type="button" variant="outline" onClick={() => setCreateOpen(false)}>Cancel</Button>
               <Button type="submit" disabled={!selectedPOId || lines.length === 0 || createMutation.isPending}>
                 {createMutation.isPending ? 'Creating Draft...' : 'Save Draft GRN'}

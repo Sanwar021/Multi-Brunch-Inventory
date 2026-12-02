@@ -184,7 +184,7 @@ export function CurrentStockPage() {
         }
       />
 
-      <div className="flex gap-2 border-b pb-3">
+      <div className="flex flex-wrap gap-2 border-b pb-3">
         <Button variant={tab === 'balances' ? 'default' : 'ghost'} size="sm" onClick={() => setTab('balances')}>Stock Balances</Button>
         <Button variant={tab === 'reservations' ? 'default' : 'ghost'} size="sm" onClick={() => setTab('reservations')}>Stock Reservations</Button>
       </div>
@@ -206,14 +206,14 @@ export function CurrentStockPage() {
           onPageChange={setPage}
           filters={
             <>
-              <SelectField value={warehouseId} onChange={(e) => { setWarehouseId(e.target.value); setPage(1); }} className="w-48">
+              <SelectField value={warehouseId} onChange={(e) => { setWarehouseId(e.target.value); setPage(1); }} className="w-full sm:w-48">
                 <option value="">All Warehouses</option>
                 {warehouses.filter((w) => !selectedBranchId || w.branch_id === selectedBranchId).map((w) => (
                   <option key={w.id} value={w.id}>{w.code} — {w.name}</option>
                 ))}
               </SelectField>
-              <label className="flex items-center gap-1.5 text-xs font-medium px-2">
-                <input type="checkbox" checked={lowStockOnly} onChange={(e) => setLowStockOnly(e.target.checked)} />
+              <label className="flex items-center gap-2 text-xs font-medium px-1 sm:px-2 min-h-[44px] sm:min-h-0 cursor-pointer">
+                <input type="checkbox" className="h-4 w-4 shrink-0" checked={lowStockOnly} onChange={(e) => setLowStockOnly(e.target.checked)} />
                 Low-stock only
               </label>
             </>
@@ -254,12 +254,12 @@ export function CurrentStockPage() {
                 {(productsPage?.items || []).map((p) => <option key={p.id} value={p.id}>{p.sku} — {p.name}</option>)}
               </SelectField>
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1"><Label>Quantity *</Label><Input type="number" step="0.01" min="0.01" required value={resForm.quantity} onChange={(e) => setResForm({ ...resForm, quantity: e.target.value })} /></div>
               <div className="space-y-1"><Label>Reference #</Label><Input value={resForm.reference_number} onChange={(e) => setResForm({ ...resForm, reference_number: e.target.value })} placeholder="SO-1001" /></div>
             </div>
             <div className="space-y-1"><Label>Notes</Label><Input value={resForm.notes} onChange={(e) => setResForm({ ...resForm, notes: e.target.value })} /></div>
-            <div className="flex justify-end gap-2 pt-2">
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2">
               <Button type="button" variant="outline" onClick={() => setReserveOpen(false)}>Cancel</Button>
               <Button type="submit" disabled={reserveMutation.isPending}>{reserveMutation.isPending ? 'Reserving...' : 'Confirm Reservation'}</Button>
             </div>
@@ -293,12 +293,12 @@ export function CurrentStockPage() {
                 {(productsPage?.items || []).map((p) => <option key={p.id} value={p.id}>{p.sku} — {p.name}</option>)}
               </SelectField>
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1"><Label>Quantity *</Label><Input type="number" step="0.01" min="0.01" required value={issueForm.quantity} onChange={(e) => setIssueForm({ ...issueForm, quantity: e.target.value })} /></div>
               <div className="space-y-1"><Label>Order / Reference #</Label><Input value={issueForm.reference_number} onChange={(e) => setIssueForm({ ...issueForm, reference_number: e.target.value })} placeholder="SO-2026-..." /></div>
             </div>
             <div className="space-y-1"><Label>Reason *</Label><Input required value={issueForm.reason} onChange={(e) => setIssueForm({ ...issueForm, reason: e.target.value })} placeholder="Customer dispatch / production issue" /></div>
-            <div className="flex justify-end gap-2 pt-2">
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2">
               <Button type="button" variant="outline" onClick={() => setIssueOpen(false)}>Cancel</Button>
               <Button type="submit" disabled={issueMutation.isPending}>{issueMutation.isPending ? 'Issuing...' : 'Issue Stock'}</Button>
             </div>
